@@ -1,8 +1,8 @@
 # Contributing to GatedSemanticCache
 
-GatedSemanticCache is early-stage research software. Contributions that improve
-safe reuse decisions, reproducibility, observability, and domain-agnostic
-evaluation are welcome.
+GatedSemanticCache is an early-stage open-source project. Contributions that
+improve safe reuse decisions, reproducibility, observability, and
+domain-agnostic evaluation are welcome.
 
 ## Set up a development environment
 

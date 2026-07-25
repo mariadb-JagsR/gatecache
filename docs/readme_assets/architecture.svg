@@ -25,12 +25,12 @@
   <!-- 1 Exact cache -->
   <rect x="40" y="140" width="200" height="50" rx="8" fill="#ecfeff" stroke="#67e8f9" stroke-width="1.5"/>
   <text x="140" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">1 &#183; Exact cache</text>
-  <text x="140" y="176" text-anchor="middle" font-size="9.5" fill="#0891b2">same prompt &#8594; instant, no embedding</text>
+  <text x="140" y="176" text-anchor="middle" font-size="9.5" fill="#0891b2">same prompt: instant, no embedding</text>
 
   <line x1="240" y1="165" x2="556" y2="165" stroke="#16a34a" stroke-width="1.5"/>
   <polygon points="556,161 566,165 556,169" fill="#16a34a"/>
   <rect x="566" y="146" width="178" height="40" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
-  <text x="655" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">&#10003; exact_cache hit</text>
+  <text x="655" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">exact_cache hit</text>
   <text x="655" y="178" text-anchor="middle" font-size="9" fill="#166534">returns immediately</text>
   <text x="400" y="159" text-anchor="middle" font-size="9" fill="#16a34a" font-style="italic">hit</text>
 
@@ -46,7 +46,7 @@
 
   <line x1="240" y1="246" x2="556" y2="430" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5,3"/>
   <polygon points="551,425 560,430 550,434" fill="#dc2626"/>
-  <text x="300" y="262" font-size="9" fill="#dc2626">SKIP_CACHE / low-confidence &#8594; live</text>
+  <text x="300" y="262" font-size="9" fill="#dc2626">SKIP_CACHE / low-confidence: live</text>
 
   <line x1="140" y1="274" x2="140" y2="292" stroke="#94a3b8" stroke-width="1.5"/>
   <polygon points="136,292 140,302 144,292" fill="#94a3b8"/>
@@ -65,11 +65,11 @@
 
   <rect x="44" y="404" width="192" height="30" rx="6" fill="#fdf4ff" stroke="#d8b4fe"/>
   <text x="140" y="416" text-anchor="middle" font-size="10" font-weight="600" fill="#7e22ce">Structured gate &#8212; IDs match?</text>
-  <text x="140" y="428" text-anchor="middle" font-size="8.5" fill="#9333ea">#D-7782 &#8800; #D-7781 &#8594; veto</text>
+  <text x="140" y="428" text-anchor="middle" font-size="8.5" fill="#9333ea">#D-7782 != #D-7781: veto</text>
 
   <rect x="44" y="438" width="192" height="30" rx="6" fill="#fdf4ff" stroke="#d8b4fe"/>
   <text x="140" y="450" text-anchor="middle" font-size="10" font-weight="600" fill="#7e22ce">Facet gate &#8212; polarity / entity / qty</text>
-  <text x="140" y="462" text-anchor="middle" font-size="8.5" fill="#9333ea">negation, "not", swaps &#8594; veto</text>
+  <text x="140" y="462" text-anchor="middle" font-size="8.5" fill="#9333ea">negation, "not", swaps: veto</text>
 
   <rect x="44" y="472" width="192" height="48" rx="6" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.3"/>
   <text x="140" y="485" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Bounded LLM judge</text>
@@ -78,12 +78,12 @@
 
   <line x1="250" y1="450" x2="556" y2="445" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5,3"/>
   <polygon points="551,440 560,445 550,449" fill="#dc2626"/>
-  <text x="360" y="441" text-anchor="middle" font-size="9" fill="#dc2626">any veto &#8594; live</text>
+  <text x="360" y="441" text-anchor="middle" font-size="9" fill="#dc2626">any veto: live</text>
 
   <line x1="140" y1="528" x2="140" y2="552" stroke="#16a34a" stroke-width="2"/>
   <polygon points="136,552 140,562 144,552" fill="#16a34a"/>
   <rect x="40" y="562" width="200" height="30" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
-  <text x="140" y="581" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">&#10003; semantic_cache &#8212; safe reuse</text>
+  <text x="140" y="581" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">semantic_cache &#8212; safe reuse</text>
 
   <!-- Live fallback -->
   <rect x="556" y="408" width="188" height="120" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
@@ -92,7 +92,7 @@
   <text x="650" y="459" text-anchor="middle" font-size="9.5" fill="#c2410c">is uncertain or vetoed</text>
 
   <rect x="572" y="470" width="156" height="44" rx="6" fill="#fff" stroke="#fdba74"/>
-  <text x="650" y="487" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400e">write back &#8594; cache</text>
+  <text x="650" y="487" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400e">write back to cache</text>
   <text x="650" y="500" text-anchor="middle" font-size="8.5" fill="#b45309">seeds exact + semantic store</text>
 
   <path d="M 572 492 C 420 540, 300 560, 240 575" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3"/>
@@ -102,5 +102,5 @@
   <rect x="556" y="68" width="188" height="64" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
   <text x="650" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Design bias</text>
   <text x="650" y="107" text-anchor="middle" font-size="10" fill="#9f1239">Wrong hit &gt; missed hit.</text>
-  <text x="650" y="122" text-anchor="middle" font-size="9.5" fill="#9f1239">Uncertain &#8594; go live.</text>
+  <text x="650" y="122" text-anchor="middle" font-size="9.5" fill="#9f1239">Uncertain: go live.</text>
 </svg>

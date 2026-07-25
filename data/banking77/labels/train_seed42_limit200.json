@@ -1,0 +1,1550 @@
+{
+  "version": 1,
+  "labeler_model": "gpt-5-mini",
+  "seed": 42,
+  "limit": 200,
+  "split": "train",
+  "labeled_at": "2026-06-28T23:13:26.671063+00:00",
+  "pairs": {
+    "pos_card_arrival_51": {
+      "seed_query": "how to track the card you sent",
+      "probe_query": "Is it possible to track the card you sent me?",
+      "seed_intent": "card_arrival",
+      "probe_intent": "card_arrival",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same intent \u2014 asks whether/how to track a mailed card; cached tracking FAQ applies",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_exchange_charge_vs_card_linking_11": {
+      "seed_query": "How much more do you charge for currency exchange?",
+      "probe_query": "I want to link my new card. Can you help?",
+      "seed_intent": "exchange_charge",
+      "probe_intent": "card_linking",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_currency_exchange_vs_card_linking",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_visa_or_mastercard_vs_pending_cash_withdrawal_64": {
+      "seed_query": "Can I use a Visa or Mastercard?",
+      "probe_query": "I would like to know why a withdraw I made for some cash shows up as pending.",
+      "seed_intent": "visa_or_mastercard",
+      "probe_intent": "pending_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: card acceptance vs pending withdrawal status (requires transaction/status-specific explanation)",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_verify_top_up_46": {
+      "seed_query": "Why do i have to verify my top-up card?",
+      "probe_query": "Where can I find the verification code for the card top-up?",
+      "seed_intent": "verify_top_up",
+      "probe_intent": "verify_top_up",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_order_physical_card_vs_wrong_amount_of_cash_received_16": {
+      "seed_query": "Does it cost anyting to get my own card?",
+      "probe_query": "I tried withdrawing but my cash is not showing up?",
+      "seed_intent": "order_physical_card",
+      "probe_intent": "wrong_amount_of_cash_received",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_get_disposable_virtual_card_41": {
+      "seed_query": "Is it possible to get a disposable virtual card as well?",
+      "probe_query": "How do I request a disposable virtual card?",
+      "seed_intent": "get_disposable_virtual_card",
+      "probe_intent": "get_disposable_virtual_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "how_to_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_exchange_charge_3": {
+      "seed_query": "How much more do you charge for currency exchange?",
+      "probe_query": "Will there be a cost if I exchange currency?",
+      "seed_intent": "exchange_charge",
+      "probe_intent": "exchange_charge",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_declined_transfer_vs_pin_blocked_6": {
+      "seed_query": "I am unable to transfer money. I believe it is not working because it states it was declined.",
+      "probe_query": "Can I use app to unblock my card?",
+      "seed_intent": "declined_transfer",
+      "probe_intent": "pin_blocked",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different action and product: transfer decline vs card unblocking \u2014 requires different procedures and security steps",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_topping_up_by_card_vs_wrong_exchange_rate_for_cash_withdrawal_38": {
+      "seed_query": "How do i set up my credit card to send transfers?",
+      "probe_query": "An overseas cash transfer did not work correctly",
+      "seed_intent": "topping_up_by_card",
+      "probe_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action_and_issue",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_wrong_exchange_rate_for_cash_withdrawal_vs_declined_cash_withdrawal_68": {
+      "seed_query": "the exchange rate I got for cash was wrong",
+      "probe_query": "I could not get the ATM to work",
+      "seed_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "probe_intent": "declined_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_atm_vs_exchange",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_payment_not_recognised_vs_get_disposable_virtual_card_75": {
+      "seed_query": "I think that there is a payment on my card that I did not authorize.  I don't recognize the name attached to the transaction.",
+      "probe_query": "What is the disposable card for?",
+      "seed_intent": "card_payment_not_recognised",
+      "probe_intent": "get_disposable_virtual_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: cached is fraud/dispute request, new asks product info about disposable cards",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_top_up_by_bank_transfer_charge_16": {
+      "seed_query": "How much does it cost to top up by transfer?",
+      "probe_query": "Will I receive all the money sent to my account by SEPA transfer?",
+      "seed_intent": "top_up_by_bank_transfer_charge",
+      "probe_intent": "top_up_by_bank_transfer_charge",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "fees_vs_received_amount",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_payment_not_recognised_65": {
+      "seed_query": "There are a couple payments with my card in the app I see that I didn't create. What is happening? Maybe someone gained access to my account.",
+      "probe_query": "There are some card payments that I haven't done myself. What is going on with my card and does somebody else have access to my card?",
+      "seed_intent": "card_payment_not_recognised",
+      "probe_intent": "card_payment_not_recognised",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_terminate_account_vs_apple_pay_or_google_pay_45": {
+      "seed_query": "I no longer want to keep this account.",
+      "probe_query": "Am I able to use Apple Pay?",
+      "seed_intent": "terminate_account",
+      "probe_intent": "apple_pay_or_google_pay",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: cached is account closure; new asks about Apple Pay/payment method support \u2014 requires distinct setup/compatibility details",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_payment_fee_charged_28": {
+      "seed_query": "I paid with card and I was charged a fee",
+      "probe_query": "Am I getting charged for making a payment?",
+      "seed_intent": "card_payment_fee_charged",
+      "probe_intent": "card_payment_fee_charged",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_exchange_charge_55": {
+      "seed_query": "how much is it to exchange currency",
+      "probe_query": "Can you tell me about the exchange fee?",
+      "seed_intent": "exchange_charge",
+      "probe_intent": "exchange_charge",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase_equivalent",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_timing_vs_direct_debit_payment_not_recognised_69": {
+      "seed_query": "How fast can I transfer something from China?",
+      "probe_query": "There is a direct debit fee in the App that I didn't do.",
+      "seed_intent": "transfer_timing",
+      "probe_intent": "direct_debit_payment_not_recognised",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_fee_dispute_requires_investigation",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_payment_not_recognised_vs_transfer_timing_13": {
+      "seed_query": "If I see a payment in the app that I don't recognize, what should I do?",
+      "probe_query": "How long is the transfer?",
+      "seed_intent": "card_payment_not_recognised",
+      "probe_intent": "transfer_timing",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different intent: unrecognized payment (fraud/next steps) vs transfer time/duration (policy info)",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_unable_to_verify_identity_vs_card_payment_fee_charged_50": {
+      "seed_query": "Why am I not allowed to verify my id?",
+      "probe_query": "I need to be made aware when I am being charged an extra amount for payments please. I looked over the app earlier and noticed an additional feel related to one of the payments. I was not warned about this before.",
+      "seed_intent": "unable_to_verify_identity",
+      "probe_intent": "card_payment_fee_charged",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_fee_notification_vs_id_verification",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_country_support_vs_automatic_top_up_22": {
+      "seed_query": "Is it possible to get a card when i'm not in the UK?",
+      "probe_query": "Do I have to manually top up once I'm too low?",
+      "seed_intent": "country_support",
+      "probe_intent": "automatic_top_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic \u2014 card delivery/location vs balance top-up action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_extra_charge_on_statement_32": {
+      "seed_query": "I was charged extra or a hidden fee when I purchased something from you. What's the deal? I didn't authorize that charge.",
+      "probe_query": "There is a pending payment on my account that is very strange. I don't remember making this and it won't go away. Can you help me figure this out?",
+      "seed_intent": "extra_charge_on_statement",
+      "probe_intent": "extra_charge_on_statement",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_lost_or_stolen_card_5": {
+      "seed_query": "Are you able to guide me to my card's location?",
+      "probe_query": "My card is missing!  Help!",
+      "seed_intent": "lost_or_stolen_card",
+      "probe_intent": "lost_or_stolen_card",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_action_emergency",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_wrong_amount_of_cash_received_43": {
+      "seed_query": "Why is my withdrawal wrong? I took out $100 but only received $20.",
+      "probe_query": "I tried taking out 30 pounds from the ATM just now and it only gave me 10. Why would it do that? I need the 30 pounds now!",
+      "seed_intent": "wrong_amount_of_cash_received",
+      "probe_intent": "wrong_amount_of_cash_received",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_beneficiary_not_allowed_4": {
+      "seed_query": "Can someone explain why I'm getting a message on my screen saying my transfer isn't possible? I've done several in the past and haven't had a single problem until now. What's going on?",
+      "probe_query": "What is the reason for my beneficiary to be disallowed?",
+      "seed_intent": "beneficiary_not_allowed",
+      "probe_intent": "beneficiary_not_allowed",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "labeler_error",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_lost_or_stolen_card_13": {
+      "seed_query": "oh my god I lost my card! what should I do?",
+      "probe_query": "My card was stolen",
+      "seed_intent": "lost_or_stolen_card",
+      "probe_intent": "lost_or_stolen_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_topping_up_by_card_vs_balance_not_updated_after_cheque_or_cash_deposit_26": {
+      "seed_query": "If I want a friend to top off my account, can they?",
+      "probe_query": "Why isn't my cash deposit showing up in my account? I deposited it this morning.",
+      "seed_intent": "topping_up_by_card",
+      "probe_intent": "balance_not_updated_after_cheque_or_cash_deposit",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_deposit_status_vs_third-party_funding",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_top_up_by_card_charge_63": {
+      "seed_query": "Are their fee's for top ups?",
+      "probe_query": "Do you charge extra for topping up with a debit or credit card?",
+      "seed_intent": "top_up_by_card_charge",
+      "probe_intent": "top_up_by_card_charge",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope_payment_method",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_order_physical_card_61": {
+      "seed_query": "Where are cards available to order?",
+      "probe_query": "What do I do to get ahold of my own card?",
+      "seed_intent": "order_physical_card",
+      "probe_intent": "order_physical_card",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_timing_vs_request_refund_57": {
+      "seed_query": "How quickly can I transfer something to China?",
+      "probe_query": "I am quite aggravated that I ordered online almost a month ago and I never got my package and I paid for it. I would really appreciate it if I could get a full refund back now.",
+      "seed_intent": "transfer_timing",
+      "probe_intent": "request_refund",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_refund_vs_funds_transfer_different_action_and_domain",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_top_up_by_bank_transfer_charge_vs_cash_withdrawal_charge_23": {
+      "seed_query": "Is there a fee for a SEPA transfer",
+      "probe_query": "I used my card the other day to get cash from an ATM and was charged an extra fee. I don't understand why I am being charged a fee all of a sudden. I thought it was free to withdraw from an ATM?",
+      "seed_intent": "top_up_by_bank_transfer_charge",
+      "probe_intent": "cash_withdrawal_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_product_action: SEPA transfer fee vs ATM cash withdrawal fee \u2014 requires distinct explanation (ATM network/surcharges, card issuer policies, location/foreign fees)",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_top_up_failed_vs_cash_withdrawal_not_recognised_65": {
+      "seed_query": "I topped up my card but the app rejected it.",
+      "probe_query": "My identity has been stolen. I still have my physical card but there are charges I didn't make on my account. How do I cancel this card or dispute the charges?",
+      "seed_intent": "top_up_failed",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_card_compromise_dispute_vs_topup_failure",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_passcode_forgotten_vs_transfer_into_account_28": {
+      "seed_query": "I can't remember my password.",
+      "probe_query": "Can you please explain the topping up transfer process?",
+      "seed_intent": "passcode_forgotten",
+      "probe_intent": "transfer_into_account",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_password_reset_vs_fund_transfer_process",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_beneficiary_not_allowed_39": {
+      "seed_query": "Why can't I buy cryptocurrency on the app?",
+      "probe_query": "I tried transferring to an account but it didn't go through. What happened?",
+      "seed_intent": "beneficiary_not_allowed",
+      "probe_intent": "beneficiary_not_allowed",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_extra_charge_on_statement_74": {
+      "seed_query": "Why did I get charged one pound seemingly randomly?",
+      "probe_query": "Why has another fee been placed on my statement?",
+      "seed_intent": "extra_charge_on_statement",
+      "probe_intent": "extra_charge_on_statement",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_fee_amount_or_type",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_receiving_money_vs_exchange_charge_33": {
+      "seed_query": "Can I use a different currency with my salary?",
+      "probe_query": "If I exchange currencies on a regular basis, is there a discount?",
+      "seed_intent": "receiving_money",
+      "probe_intent": "exchange_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_topping_up_by_card_vs_extra_charge_on_statement_61": {
+      "seed_query": "My wallet doesn't show my recent top up.",
+      "probe_query": "I had to pay one pound more than the set price!",
+      "seed_intent": "topping_up_by_card",
+      "probe_intent": "extra_charge_on_statement",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different issue: missing/top-up vs incorrect charge/overpayment; requires different troubleshooting and possible refunds",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_declined_card_payment_25": {
+      "seed_query": "Hi, is everything in good standing with my card? I am receiving multiple \"decline\" messages.",
+      "probe_query": "My card payment is being declined and I've tried several times.",
+      "seed_intent": "declined_card_payment",
+      "probe_intent": "declined_card_payment",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_exchange_via_app_21": {
+      "seed_query": "Can I exchange USD and GBP from the app?",
+      "probe_query": "Does this app allow currencies to be exchanged?",
+      "seed_intent": "exchange_via_app",
+      "probe_intent": "exchange_via_app",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_arrival_72": {
+      "seed_query": "My new card has not been delivered to my home yet. What is going on?",
+      "probe_query": "Will I be able to track the card that was sent to me?",
+      "seed_intent": "card_arrival",
+      "probe_intent": "card_arrival",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "delivery_tracking_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_edit_personal_details_vs_card_payment_wrong_exchange_rate_56": {
+      "seed_query": "I need to update my address.",
+      "probe_query": "I bough an item and the exchange rate was incorrect.",
+      "seed_intent": "edit_personal_details",
+      "probe_intent": "card_payment_wrong_exchange_rate",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_needs_different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_beneficiary_not_allowed_44": {
+      "seed_query": "I am having trouble transferring money to a beneficiery.",
+      "probe_query": "What is the reason I couldn't do a transfer to a beneficiary?",
+      "seed_intent": "beneficiary_not_allowed",
+      "probe_intent": "beneficiary_not_allowed",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "troubleshooting_transfer_failures",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_get_disposable_virtual_card_75": {
+      "seed_query": "I want to make an online purchase but I don't want to use my credit card. Can you tell me how a disposable virtual card works and where I can apply for one?",
+      "probe_query": "I would like a disposable virtual card, could I get one?",
+      "seed_intent": "get_disposable_virtual_card",
+      "probe_intent": "get_disposable_virtual_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_and_scope_provision_info",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_fee_charged_vs_pending_top_up_46": {
+      "seed_query": "Why was I charged extra when transferring?",
+      "probe_query": "How long does it take for a top up to go through",
+      "seed_intent": "transfer_fee_charged",
+      "probe_intent": "pending_top_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "Different intent: cached covers fees/charges for transfers; new query asks about timing/delivery of top-ups \u2014 requires different information (processing times, pending windows, instant vs delayed rails).",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_physical_card_vs_disposable_card_limits_52": {
+      "seed_query": "Why have I not received my PIN",
+      "probe_query": "I have a disposable virtual card. Is there a limit to how many times I can use it?",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "disposable_card_limits",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: cached answer about PIN delivery does not address disposable virtual card usage limits",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_wrong_exchange_rate_for_cash_withdrawal_vs_balance_not_updated_after_bank_transfer_20": {
+      "seed_query": "Can i get money in my home currency at some ATM ? As I am on holiday and bit concerned because i do not have any cash with me . Is it possible to withdraw without any additional cost.",
+      "probe_query": "I've transferred money into my account but the balance is the same",
+      "seed_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "probe_intent": "balance_not_updated_after_bank_transfer",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_balance_vs_withdrawal",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_declined_card_payment_14": {
+      "seed_query": "Could you explain why my card payment did not work?",
+      "probe_query": "Why won't you accept my payment? I keep trying with this card and it's not working.",
+      "seed_intent": "declined_card_payment",
+      "probe_intent": "declined_card_payment",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_cash_withdrawal_not_recognised_38": {
+      "seed_query": "I hope you can help me. Someone has stolen my wallet and now I have noticed that they have been taking money from my account.",
+      "probe_query": "Please help me, its urgent. Someone has withdrawn money from my account as few hours before my wallet has been. Now i want to stop withdrawal of more money.",
+      "seed_intent": "cash_withdrawal_not_recognised",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_supported_cards_and_currencies_vs_cash_withdrawal_charge_71": {
+      "seed_query": "What type of card can I use to top up?",
+      "probe_query": "The ATM charged me an extra fee, Why?",
+      "seed_intent": "supported_cards_and_currencies",
+      "probe_intent": "cash_withdrawal_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_not_working_vs_cash_withdrawal_not_recognised_30": {
+      "seed_query": "WHAT IS THE REASON FOR THAT",
+      "probe_query": "What do I do when a charge has been made that I did not make?",
+      "seed_intent": "card_not_working",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "ambiguous_cached_query",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_top_up_by_card_charge_47": {
+      "seed_query": "If US cards have a top up charge, what is it?",
+      "probe_query": "What is the fee for topping up a US card?",
+      "seed_intent": "top_up_by_card_charge",
+      "probe_intent": "top_up_by_card_charge",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "Paraphrase: both ask the same question about the fee for topping up a US card \u2014 identical intent and scope, so one FAQ answer applies.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pending_transfer_vs_pending_cash_withdrawal_47": {
+      "seed_query": "How long will a transfer be pending for?",
+      "probe_query": "I made a deposit in the ATM and it has not cleared",
+      "seed_intent": "pending_transfer",
+      "probe_intent": "pending_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_transaction_type",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_payment_not_recognised_vs_card_delivery_estimate_17": {
+      "seed_query": "I need to know where this charge is coming from?",
+      "probe_query": "How long does it take for a card to arrive?",
+      "seed_intent": "card_payment_not_recognised",
+      "probe_intent": "card_delivery_estimate",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different intent \u2014 cached answer explains charge origins/disputes; new query asks about card delivery timeframe (different action/info), so a single FAQ would not be correct",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_fee_charged_vs_automatic_top_up_66": {
+      "seed_query": "I make payments for my place abroad using this account and since i use it so frequently I was wondering why did the fees increase suddenly rather than decreasing? I would think customers like me should receive incentives for using your service",
+      "probe_query": "auto-top up option can be found where?",
+      "seed_intent": "transfer_fee_charged",
+      "probe_intent": "automatic_top_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_feature",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_country_support_vs_pending_cash_withdrawal_24": {
+      "seed_query": "What countries do your accounts send and receive to?",
+      "probe_query": "Is there any reason my cash withdrawal still shows as pending?",
+      "seed_intent": "country_support",
+      "probe_intent": "pending_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_withdrawal_status_vs_supported_countries",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_atm_support_vs_balance_not_updated_after_cheque_or_cash_deposit_37": {
+      "seed_query": "Can I get money out of any machine?",
+      "probe_query": "I put cash in my account, but I don't see it.",
+      "seed_intent": "atm_support",
+      "probe_intent": "balance_not_updated_after_cheque_or_cash_deposit",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_withdrawal_vs_deposit",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_age_limit_22": {
+      "seed_query": "How do I set up an account for my children?",
+      "probe_query": "How old do you have to be to open an account?",
+      "seed_intent": "age_limit",
+      "probe_intent": "age_limit",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_contactless_not_working_0": {
+      "seed_query": "How come when I tried to pay contactless at the bus it didnt work?",
+      "probe_query": "I need help fixing my contactless. It's not working anywhere I go today.",
+      "seed_intent": "contactless_not_working",
+      "probe_intent": "contactless_not_working",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_physical_card_vs_card_not_working_9": {
+      "seed_query": "When do I set up my card PIN?",
+      "probe_query": "What's going on? My card wont accept any transactions.",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "card_not_working",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_pending_transfer_24": {
+      "seed_query": "My transfer still says pending",
+      "probe_query": "I wanted to know why there is a transfer of mine pending.",
+      "seed_intent": "pending_transfer",
+      "probe_intent": "pending_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_pending_transfer",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_top_up_by_card_charge_vs_age_limit_10": {
+      "seed_query": "how much does it cost to add money to my card",
+      "probe_query": "Can my daughter make an account?",
+      "seed_intent": "top_up_by_card_charge",
+      "probe_intent": "age_limit",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_account_creation_vs_fee_info",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_contactless_not_working_48": {
+      "seed_query": "What is the reason when I tried to pay contactless at the bus, it didnt work?",
+      "probe_query": "I need help fixing my contactless. It's not working anywhere I go today.",
+      "seed_intent": "contactless_not_working",
+      "probe_intent": "contactless_not_working",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_not_received_by_recipient_vs_reverted_card_payment?_12": {
+      "seed_query": "Recipient has not received the money",
+      "probe_query": "Why would my card payment be reverted?",
+      "seed_intent": "transfer_not_received_by_recipient",
+      "probe_intent": "reverted_card_payment?",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_transaction_type",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_disposable_virtual_card_vs_contactless_not_working_63": {
+      "seed_query": "Can you point me in the right direction of where to go to roder a disposable virtual card, I can't seem to find it.",
+      "probe_query": "I can't get a contactless payment to work.",
+      "seed_intent": "get_disposable_virtual_card",
+      "probe_intent": "contactless_not_working",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_pin_blocked_2": {
+      "seed_query": "I accidentally put in the wrong pin too many times and now I need to unblock it. Can you assist with this?",
+      "probe_query": "My PIN seems to be blocked, help me access it?",
+      "seed_intent": "pin_blocked",
+      "probe_intent": "pin_blocked",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pending_top_up_vs_card_about_to_expire_0": {
+      "seed_query": "I've been waiting for over an hour for a top up to go through.  How long is this supposed to take?  I really need this money.",
+      "probe_query": "My card is about to expire.  Where do I get a new one.",
+      "seed_intent": "pending_top_up",
+      "probe_intent": "card_about_to_expire",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_card_replacement_vs_topup",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_failed_transfer_68": {
+      "seed_query": "Why did my transfer fail?  What can I do?",
+      "probe_query": "Why do my transfers keep failing?",
+      "seed_intent": "failed_transfer",
+      "probe_intent": "failed_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_not_working_26": {
+      "seed_query": "Today I used my card at a restaurant and it was declined. Why?",
+      "probe_query": "Why won't my card work anymore?",
+      "seed_intent": "card_not_working",
+      "probe_intent": "card_not_working",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope_timeframe",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_activate_my_card_7": {
+      "seed_query": "I just received my card and I'd like to activate it.",
+      "probe_query": "What steps do I have to go through in order to activate my new card?",
+      "seed_intent": "activate_my_card",
+      "probe_intent": "activate_my_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same intent and scope\u2014both ask how to activate a newly received card; one generic activation FAQ covers steps for both.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_why_verify_identity_73": {
+      "seed_query": "I would like to know why so much identity information is required?",
+      "probe_query": "Is verifying my identify important?",
+      "seed_intent": "why_verify_identity",
+      "probe_intent": "why_verify_identity",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same-intent-identity-verification",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_payment_wrong_exchange_rate_vs_supported_cards_and_currencies_51": {
+      "seed_query": "What is your exchange rate between UK pounds and Russian rubles for my last transaction",
+      "probe_query": "I would like to top up via credit card, which credit cards do you support?",
+      "seed_intent": "card_payment_wrong_exchange_rate",
+      "probe_intent": "supported_cards_and_currencies",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_age_limit_vs_card_delivery_estimate_5": {
+      "seed_query": "How old must I be to open an account?",
+      "probe_query": "Could I chose the date to have it delivered?",
+      "seed_intent": "age_limit",
+      "probe_intent": "card_delivery_estimate",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_account_age_vs_delivery_date",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_acceptance_vs_cash_withdrawal_not_recognised_7": {
+      "seed_query": "Any place that takes Mastercard would be fine.",
+      "probe_query": "THere is some cash that is showing up on my app.",
+      "seed_intent": "card_acceptance",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_supported_cards_and_currencies_52": {
+      "seed_query": "why don't you accept american express for adding money to my account",
+      "probe_query": "What forms of payment do you accept?",
+      "seed_intent": "supported_cards_and_currencies",
+      "probe_intent": "supported_cards_and_currencies",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "payment_methods_faq",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_wrong_exchange_rate_for_cash_withdrawal_53": {
+      "seed_query": "I think the exchange rate for the cash I withdrew wasn't correct.",
+      "probe_query": "Is there a fee associated with using foreign exchange ATMs?",
+      "seed_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "probe_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_topic_rate_dispute_vs_fee_policy",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_change_pin_8": {
+      "seed_query": "What cash machines will let me change my PIN?",
+      "probe_query": "Is it possible to change my PIN?",
+      "seed_intent": "change_pin",
+      "probe_intent": "change_pin",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_into_account_vs_Refund_not_showing_up_55": {
+      "seed_query": "What are my bank details so I can do a transfer?",
+      "probe_query": "I did all that was asked of me and I am rather frustrated. I don't understand why you just won't credit me my money back. I have contacted the seller and nothing has been done. It's been a week!",
+      "seed_intent": "transfer_into_account",
+      "probe_intent": "Refund_not_showing_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action_refund",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_balance_not_updated_after_cheque_or_cash_deposit_vs_transfer_fee_charged_73": {
+      "seed_query": "I deposited a check yesterday to up my account balance, but that deposit hasn't shown up yet.  It's been a day already!",
+      "probe_query": "I should not have been charged a fee for my transfer.",
+      "seed_intent": "balance_not_updated_after_cheque_or_cash_deposit",
+      "probe_intent": "transfer_fee_charged",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_transfer_fee_vs_deposit_delay",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_fee_charged_vs_Refund_not_showing_up_62": {
+      "seed_query": "I do not like this, I made a simple transfer but I have an additional charge for doing so.",
+      "probe_query": "I contacted the seller for a direct refund last week but he still hasn't give me my money. What should I do?",
+      "seed_intent": "transfer_fee_charged",
+      "probe_intent": "Refund_not_showing_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_refund_vs_fee",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_disposable_card_limits_29": {
+      "seed_query": "Is there a transaction limit on a disposable card?",
+      "probe_query": "Can you tell me more about limits to disposable virtual cards?",
+      "seed_intent": "disposable_card_limits",
+      "probe_intent": "disposable_card_limits",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "Both ask about limits on disposable virtual cards; a single FAQ about transaction/usage limits applies to both phrasings.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_automatic_top_up_19": {
+      "seed_query": "When do i activate auto top-up?",
+      "probe_query": "Can I use an auto top-up option?",
+      "seed_intent": "automatic_top_up",
+      "probe_intent": "automatic_top_up",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_activate_my_card_vs_card_linking_43": {
+      "seed_query": "What would II do if I wanted to activate my new card",
+      "probe_query": "How can I make my card show up in the app?",
+      "seed_intent": "activate_my_card",
+      "probe_intent": "card_linking",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action_show_vs_activate",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_arrival_10": {
+      "seed_query": "I need to find out where the card is that I ordered.",
+      "probe_query": "Is it possible for me to track the card is was mailed to me?",
+      "seed_intent": "card_arrival",
+      "probe_intent": "card_arrival",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "both ask about tracking a mailed card; same intent and can be answered by one generic FAQ about how to track mailed cards and delivery timelines",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_edit_personal_details_69": {
+      "seed_query": "I need to change my name, since i just got married",
+      "probe_query": "Need to report a change of address.",
+      "seed_intent": "edit_personal_details",
+      "probe_intent": "edit_personal_details",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_update_type_documents_required",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pin_blocked_vs_top_up_by_card_charge_36": {
+      "seed_query": "I cannot try my PIN anymore.",
+      "probe_query": "Is there a fee for european bank cards?",
+      "seed_intent": "pin_blocked",
+      "probe_intent": "top_up_by_card_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: cached is about PIN/blocking/unblocking; new is about fees for European cards \u2014 requires distinct information",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_fiat_currency_support_42": {
+      "seed_query": "Which fiat currencies are compatible for exchange and holding?",
+      "probe_query": "I need to know what flat currencies you support for holding and exchange.",
+      "seed_intent": "fiat_currency_support",
+      "probe_intent": "fiat_currency_support",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase \u2014 same intent asking which fiat currencies are supported for holding and exchange",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_cash_withdrawal_charge_34": {
+      "seed_query": "Explain the extra ATM fees.",
+      "probe_query": "When I withdrew money from my account the other day, I noticed that there was a fee.  I didn't think that there were any fees for withdrawals...?  How much will I be charged?",
+      "seed_intent": "cash_withdrawal_charge",
+      "probe_intent": "cash_withdrawal_charge",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_swallowed_vs_card_arrival_14": {
+      "seed_query": "Why did the ATM take my card and keep it?",
+      "probe_query": "how to track the card you sent",
+      "seed_intent": "card_swallowed",
+      "probe_intent": "card_arrival",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_top_up_limits_36": {
+      "seed_query": "is there a limit for top up?",
+      "probe_query": "How much am I allowed to top-up?",
+      "seed_intent": "top_up_limits",
+      "probe_intent": "top_up_limits",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "equivalent_phrasing",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_verify_my_identity_9": {
+      "seed_query": "What works for identity verification?",
+      "probe_query": "what documents do i need to verify who i am",
+      "seed_intent": "verify_my_identity",
+      "probe_intent": "verify_my_identity",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_documents_and_methods_for_id_verification",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_balance_not_updated_after_bank_transfer_vs_card_linking_34": {
+      "seed_query": "What is the amount of time transfers usually take from the UK? I had just completed a transfer and nothing seems to be showing up so I need to be sure things are alright.",
+      "probe_query": "How can I link the new card?",
+      "seed_intent": "balance_not_updated_after_bank_transfer",
+      "probe_intent": "card_linking",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_receiving_money_vs_top_up_by_card_charge_42": {
+      "seed_query": "Can I use a different currency with my salary?",
+      "probe_query": "I topped off my card is that something you will charge me for?",
+      "seed_intent": "receiving_money",
+      "probe_intent": "top_up_by_card_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic\u2014salary currency vs card top-up fees require different answers",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_activate_my_card_30": {
+      "seed_query": "When are you going to activate my card?",
+      "probe_query": "Explain the activation method for this card",
+      "seed_intent": "activate_my_card",
+      "probe_intent": "activate_my_card",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "timing_vs_how_to",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_fee_charged_vs_declined_card_payment_3": {
+      "seed_query": "I need to know how much it costs to transfer funds.",
+      "probe_query": "Could you please tell me why my card payment didn't work?",
+      "seed_intent": "transfer_fee_charged",
+      "probe_intent": "declined_card_payment",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_different_product",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_compromised_card_vs_Refund_not_showing_up_58": {
+      "seed_query": "My card data has been exposed.",
+      "probe_query": "I returned an item but don't see it on my account?",
+      "seed_intent": "compromised_card",
+      "probe_intent": "Refund_not_showing_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_security_vs_refund",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_declined_cash_withdrawal_66": {
+      "seed_query": "Hi, I am unable to use my card in ATM. I had tried my card in two ATMs but both ATMs declined it. Could you please check my account?",
+      "probe_query": "I was declined when I tried to take out cash!",
+      "seed_intent": "declined_cash_withdrawal",
+      "probe_intent": "declined_cash_withdrawal",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_virtual_card_not_working_35": {
+      "seed_query": "I can't get my virtual card to work at all",
+      "probe_query": "Why can't I make multiple payments with my virtual card?",
+      "seed_intent": "virtual_card_not_working",
+      "probe_intent": "virtual_card_not_working",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_verify_top_up_vs_fiat_currency_support_4": {
+      "seed_query": "How do i secure a top-up card?",
+      "probe_query": "What are eligible holding and exchange currencies?",
+      "seed_intent": "verify_top_up",
+      "probe_intent": "fiat_currency_support",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_card_security_vs_currency_eligibility",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_physical_card_vs_pin_blocked_48": {
+      "seed_query": "I haven't received the PIN yet.",
+      "probe_query": "Where do I unblock my PIN?",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "pin_blocked",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pin_blocked_vs_cancel_transfer_35": {
+      "seed_query": "How do I take a block off my card?",
+      "probe_query": "One of my transactions needs to be canceled.",
+      "seed_intent": "pin_blocked",
+      "probe_intent": "cancel_transfer",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action_card_unblock_vs_cancel_transaction",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_disposable_card_limits_33": {
+      "seed_query": "Is there a limit on the number of times I can use a disposable card?",
+      "probe_query": "What are the policies of disposable cards?",
+      "seed_intent": "disposable_card_limits",
+      "probe_intent": "disposable_card_limits",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "scope_mismatch",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_physical_card_vs_terminate_account_32": {
+      "seed_query": "I can't find the PIN.",
+      "probe_query": "I would like to close my account, as I'm not happy.",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "terminate_account",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_lost_or_stolen_phone_vs_verify_top_up_74": {
+      "seed_query": "What should I do if someone stole my phone?",
+      "probe_query": "Why verify the top-ups?",
+      "seed_intent": "lost_or_stolen_phone",
+      "probe_intent": "verify_top_up",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_exchange_charge_vs_card_delivery_estimate_18": {
+      "seed_query": "Will there be any extra fees if I exchange currencies?",
+      "probe_query": "When will my card come? I need it as soon as possible!",
+      "seed_intent": "exchange_charge",
+      "probe_intent": "card_delivery_estimate",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_card_delivery_vs_currency_fees",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_why_verify_identity_20": {
+      "seed_query": "Why do you need so much information about my identity?",
+      "probe_query": "Can I use my account now, even though my identity verification has not gone through yet?",
+      "seed_intent": "why_verify_identity",
+      "probe_intent": "why_verify_identity",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_question_access_restrictions_need_specific_status-and-action guidance",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_top_up_by_card_charge_vs_card_arrival_72": {
+      "seed_query": "Are there going to be fees from adding money with an international card?",
+      "probe_query": "My card was supposed to arrive, but hasn't?",
+      "seed_intent": "top_up_by_card_charge",
+      "probe_intent": "card_arrival",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_fee_vs_card_arrival",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_exchange_rate_70": {
+      "seed_query": "Is the exchange rate the same on weekends as the weekdays?",
+      "probe_query": "I'd like to know what the foreign exchange rate will be.",
+      "seed_intent": "exchange_rate",
+      "probe_intent": "exchange_rate",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "freshness_check",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_wrong_amount_of_cash_received_54": {
+      "seed_query": "My cash received does not match what has been requested",
+      "probe_query": "HELP! I tried to get cash and it gave me some, but not the right amount!",
+      "seed_intent": "wrong_amount_of_cash_received",
+      "probe_intent": "wrong_amount_of_cash_received",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_balance_not_updated_after_bank_transfer_64": {
+      "seed_query": "The funds I transferred are not in my account",
+      "probe_query": "How long before transferred money shows up?",
+      "seed_intent": "balance_not_updated_after_bank_transfer",
+      "probe_intent": "balance_not_updated_after_bank_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "funds_arrival_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_into_account_vs_atm_support_15": {
+      "seed_query": "Can I transfer money to my card via bank-transfer?",
+      "probe_query": "Are there only certain ATM machines where I can use this card?",
+      "seed_intent": "transfer_into_account",
+      "probe_intent": "atm_support",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic \u2014 first asks about funding a card via bank transfer; second asks about ATM compatibility/where card can be used; require different, specific answers.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_unable_to_verify_identity_vs_topping_up_by_card_27": {
+      "seed_query": "What am i missing to verify my id?",
+      "probe_query": "Could you tell me why my top up isn't showing in my wallet?",
+      "seed_intent": "unable_to_verify_identity",
+      "probe_intent": "topping_up_by_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_physical_card_vs_getting_spare_card_1": {
+      "seed_query": "Can you deliver the PIN separately?",
+      "probe_query": "Will it cost me to get a second card?",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "getting_spare_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "Different question: cached asks about PIN delivery method; new asks about fees for a second/replacement card \u2014 requires different policy/fee info.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pin_blocked_vs_card_swallowed_53": {
+      "seed_query": "Can you unblock my account?  I entered the PIN wrong.",
+      "probe_query": "An ATM machine didn't give me back my card.",
+      "seed_intent": "pin_blocked",
+      "probe_intent": "card_swallowed",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_delivery_estimate_vs_fiat_currency_support_19": {
+      "seed_query": "how much to get my card in 2 days?",
+      "probe_query": "Will you be adding more currencies in the future?",
+      "seed_intent": "card_delivery_estimate",
+      "probe_intent": "fiat_currency_support",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topic: cached asks about card delivery cost/time; new asks about future currency support (product roadmap) \u2014 needs a different answer.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_pending_transfer_40": {
+      "seed_query": "the transfer went through but now it has been pending for quite a while. i need this to go through already",
+      "probe_query": "How long until transfers complete?",
+      "seed_intent": "pending_transfer",
+      "probe_intent": "pending_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "transfer_completion_time",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_order_physical_card_76": {
+      "seed_query": "Are physical card available?",
+      "probe_query": "Card delivery services? Where?",
+      "seed_intent": "order_physical_card",
+      "probe_intent": "order_physical_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "Both ask about physical card availability and delivery/delivery locations\u2014same FAQ answer applies.",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_contactless_not_working_vs_topping_up_by_card_60": {
+      "seed_query": "Can I make a contactless payments?",
+      "probe_query": "How do I top up using my card?",
+      "seed_intent": "contactless_not_working",
+      "probe_intent": "topping_up_by_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_terminate_account_67": {
+      "seed_query": "I need to terminate my account.",
+      "probe_query": "How can I close my account?",
+      "seed_intent": "terminate_account",
+      "probe_intent": "terminate_account",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase_same_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_not_received_by_recipient_vs_exchange_via_app_76": {
+      "seed_query": "My transfer has not arrived.",
+      "probe_query": "Can I use this app to exchange between dollars and pounds?",
+      "seed_intent": "transfer_not_received_by_recipient",
+      "probe_intent": "exchange_via_app",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_transfer_status_vs_currency_exchange_capability",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_unable_to_verify_identity_59": {
+      "seed_query": "I need help verifying my identity.",
+      "probe_query": "The app does not believe that I am myself",
+      "seed_intent": "unable_to_verify_identity",
+      "probe_intent": "unable_to_verify_identity",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_identity_verification",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_transfer_timing_vs_cash_withdrawal_not_recognised_59": {
+      "seed_query": "What is the estimated wait time on a US transfer into my account?",
+      "probe_query": "Someone has a copy of my card. I have my card with me, but someone just made a 500\u00a3 cash withdrawal. Help me.",
+      "seed_intent": "transfer_timing",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_card_fraud",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_top_up_by_card_charge_17": {
+      "seed_query": "Is there a top charge for US cards?",
+      "probe_query": "Will there be extra charges regarding to adding money into my international card?",
+      "seed_intent": "top_up_by_card_charge",
+      "probe_intent": "top_up_by_card_charge",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_country_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_contactless_not_working_58": {
+      "seed_query": "I have a contactless that's broken.",
+      "probe_query": "how to get new card?",
+      "seed_intent": "contactless_not_working",
+      "probe_intent": "contactless_not_working",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "card_replacement_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_pending_cash_withdrawal_15": {
+      "seed_query": "I have a cash withdrawal that says it's pending, why?",
+      "probe_query": "My card was declined and I did not receive money from the ATM earlier, yet it show on my account that it is pending.",
+      "seed_intent": "pending_cash_withdrawal",
+      "probe_intent": "pending_cash_withdrawal",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_getting_spare_card_vs_edit_personal_details_54": {
+      "seed_query": "What steps do I need to get another card?",
+      "probe_query": "How do I change my name?",
+      "seed_intent": "getting_spare_card",
+      "probe_intent": "edit_personal_details",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_compromised_card_vs_pending_cash_withdrawal_40": {
+      "seed_query": "I think someone is using my card without my permission!",
+      "probe_query": "my cash out is still pending",
+      "seed_intent": "compromised_card",
+      "probe_intent": "pending_cash_withdrawal",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_delivery_estimate_31": {
+      "seed_query": "I'd like to have it delivered on Saturday.  Is that possible?",
+      "probe_query": "How long does it take for something to be delivered to the U.S?",
+      "seed_intent": "card_delivery_estimate",
+      "probe_intent": "card_delivery_estimate",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "different_delivery_scope",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_why_verify_identity_71": {
+      "seed_query": "Can you explain more about why should I verify my identity?",
+      "probe_query": "Why does it matter that I prove my identity?",
+      "seed_intent": "why_verify_identity",
+      "probe_intent": "why_verify_identity",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "paraphrase_same_intent_identity_verification",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_card_payment_not_recognised_12": {
+      "seed_query": "I saw a payment come out of my account for a merchant I don't remember.",
+      "probe_query": "A payment on my statement is wrong.",
+      "seed_intent": "card_payment_not_recognised",
+      "probe_intent": "card_payment_not_recognised",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_pending_top_up_vs_topping_up_by_card_41": {
+      "seed_query": "My account is  new  why can I  not top up",
+      "probe_query": "Do i have to top-up with my credit card before I can transfer?",
+      "seed_intent": "pending_top_up",
+      "probe_intent": "topping_up_by_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_request",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_transaction_charged_twice_45": {
+      "seed_query": "I am concerned that I am being doubled charged for several items purchased in the past week.  Please review my statement and correct.",
+      "probe_query": "In reviewing my statement, I show I have two charges for the same purchase at the same time, which I have not made in duplicate? How do I get this solved?",
+      "seed_intent": "transaction_charged_twice",
+      "probe_intent": "transaction_charged_twice",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "duplicate_charge_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_balance_not_updated_after_bank_transfer_56": {
+      "seed_query": "help my money isnt showing up",
+      "probe_query": "I did a transfer to my account, but it hasn't shown up",
+      "seed_intent": "balance_not_updated_after_bank_transfer",
+      "probe_intent": "balance_not_updated_after_bank_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_topping_up_by_card_vs_pending_top_up_31": {
+      "seed_query": "Top up not available in my wallet.",
+      "probe_query": "I topped up but it isn't in my account",
+      "seed_intent": "topping_up_by_card",
+      "probe_intent": "pending_top_up",
+      "same_intent": false,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_transfer_not_received_by_recipient_27": {
+      "seed_query": "How long does it take for transfers to be approved?  I sent funds to my girlfriend, and she says that she has not seen any approved funds in her account.",
+      "probe_query": "Why didn't my friend's transaction arrive yet?",
+      "seed_intent": "transfer_not_received_by_recipient",
+      "probe_intent": "transfer_not_received_by_recipient",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_get_physical_card_1": {
+      "seed_query": "How will I receive my PIN?",
+      "probe_query": "I don't know my PIN, how can I find that out?",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "get_physical_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_change_pin_vs_card_swallowed_70": {
+      "seed_query": "Can I change my PIN online?",
+      "probe_query": "How do I get a new card as your machine swallowed mine!",
+      "seed_intent": "change_pin",
+      "probe_intent": "card_swallowed",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action_card_replacement_vs_pin_change",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_request_refund_vs_pending_card_payment_67": {
+      "seed_query": "I want a refund on the things i bought",
+      "probe_query": "Hello, I made a payment with my card and it's not working. It's been a while and still says its pending. Can you tell when this will go through?",
+      "seed_intent": "request_refund",
+      "probe_intent": "pending_card_payment",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_apple_pay_or_google_pay_vs_cash_withdrawal_charge_25": {
+      "seed_query": "Why isn't my google pay top up working?",
+      "probe_query": "Explain the extra ATM fees.",
+      "seed_intent": "apple_pay_or_google_pay",
+      "probe_intent": "cash_withdrawal_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_atm_fees_vs_gpay_topup",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_activate_my_card_vs_reverted_card_payment?_49": {
+      "seed_query": "How do I activate my card that just arrived?",
+      "probe_query": "I believe my card payment were reverted",
+      "seed_intent": "activate_my_card",
+      "probe_intent": "reverted_card_payment?",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_issue_payment_vs_activation_needs_transaction-specific_status_and_possible_dispute_steps",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_get_disposable_virtual_card_vs_exchange_via_app_21": {
+      "seed_query": "Why would I need a disposable card?",
+      "probe_query": "How can I change USD to GBP?",
+      "seed_intent": "get_disposable_virtual_card",
+      "probe_intent": "exchange_via_app",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_card_vs_currency_exchange",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_declined_transfer_49": {
+      "seed_query": "I noticed my transfer was declined.",
+      "probe_query": "My transfer was declined. What might the reason be?",
+      "seed_intent": "declined_transfer",
+      "probe_intent": "declined_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_not_working_vs_card_linking_29": {
+      "seed_query": "I can't use my card for anything",
+      "probe_query": "How do I link an existing card?",
+      "seed_intent": "card_not_working",
+      "probe_intent": "card_linking",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_intent_linking_vs_troubleshooting",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_fiat_currency_support_vs_lost_or_stolen_card_39": {
+      "seed_query": "Do you have a problem with EUR exchanges?",
+      "probe_query": "I lost my card n need a new one.",
+      "seed_intent": "fiat_currency_support",
+      "probe_intent": "lost_or_stolen_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different topics/actions: currency exchange vs lost card replacement (requires security & replacement workflow)",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_pending_transfer_18": {
+      "seed_query": "Pending still shows on this transfer, why?",
+      "probe_query": "My money transfer hasn't appeared yet.",
+      "seed_intent": "pending_transfer",
+      "probe_intent": "pending_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_issue_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_wrong_amount_of_cash_received_vs_exchange_charge_44": {
+      "seed_query": "Hi, I used an ATM today to take money out of my account, but the amount it gave me is not the amount I requested. What should I do?",
+      "probe_query": "I wanted to know what discounts were offered for current exchanges as it is something that occurs frequently.",
+      "seed_intent": "wrong_amount_of_cash_received",
+      "probe_intent": "exchange_charge",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_cash_withdrawal_not_recognised_62": {
+      "seed_query": "Why is there extra cash in my account?",
+      "probe_query": "Some cash has been withdrawn but I didn't do it.",
+      "seed_intent": "cash_withdrawal_not_recognised",
+      "probe_intent": "cash_withdrawal_not_recognised",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "opposite_action",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_declined_transfer_11": {
+      "seed_query": "Help me figure out why my transfer was declined",
+      "probe_query": "On my transfer there was a \"decline\" message",
+      "seed_intent": "declined_transfer",
+      "probe_intent": "declined_transfer",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_transfer_declined",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_wrong_exchange_rate_for_cash_withdrawal_6": {
+      "seed_query": "Can I get money in my home currency at some ATM? I'm on holiday and am a bit concerned because I don't have any cash with me, it is possible to withdraw here already without any additional cost?",
+      "probe_query": "Over the holiday I withdrew cash from the ATM and it seems that I was severely overcharged. Had I known that I would be charged those fees, I would not have used the ATM!",
+      "seed_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "probe_intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "complaint_about_fees",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_get_physical_card_37": {
+      "seed_query": "I'm looking in the App and can't find my PIN, where should I look?",
+      "probe_query": "How do I get my card PIN?",
+      "seed_intent": "get_physical_card",
+      "probe_intent": "get_physical_card",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "how_to_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_transfer_fee_charged_50": {
+      "seed_query": "Why was a fee changed for my transfer?",
+      "probe_query": "I was charged a fee when I transferred my funds, why?",
+      "seed_intent": "transfer_fee_charged",
+      "probe_intent": "transfer_fee_charged",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_fee_explanation",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_lost_or_stolen_phone_57": {
+      "seed_query": "phone is gone",
+      "probe_query": "I lost my phone, what should I do?",
+      "seed_intent": "lost_or_stolen_phone",
+      "probe_intent": "lost_or_stolen_phone",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "same_intent_lost_device",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_card_acceptance_vs_age_limit_2": {
+      "seed_query": "Do you have a list of businesses that accept this card?",
+      "probe_query": "I need to set up an account for my daughter, how would I do that?",
+      "seed_intent": "card_acceptance",
+      "probe_intent": "age_limit",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_topic_account_setup_vs_merchant_acceptance",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_cash_withdrawal_charge_60": {
+      "seed_query": "Why was I charged for a cash withdrawal at the ATM?",
+      "probe_query": "Since when do you charge to make a withdrawal? I've always done it for free. So how much is it now?",
+      "seed_intent": "cash_withdrawal_charge",
+      "probe_intent": "cash_withdrawal_charge",
+      "same_intent": true,
+      "reuse_equivalent": false,
+      "reason": "freshness_and_fee_amount",
+      "labeler_model": "gpt-5-mini"
+    },
+    "pos_transfer_into_account_23": {
+      "seed_query": "Help! My account doesn't show any funds. Is transferring funds an option I can use?",
+      "probe_query": "What steps are taken to transfer money into my account?",
+      "seed_intent": "transfer_into_account",
+      "probe_intent": "transfer_into_account",
+      "same_intent": true,
+      "reuse_equivalent": true,
+      "reason": "how_to_paraphrase",
+      "labeler_model": "gpt-5-mini"
+    },
+    "neg_beneficiary_not_allowed_vs_getting_virtual_card_8": {
+      "seed_query": "A transfer was not allowed to an account.",
+      "probe_query": "How come I didn't get a virtual card yet?",
+      "seed_intent": "beneficiary_not_allowed",
+      "probe_intent": "getting_virtual_card",
+      "same_intent": false,
+      "reuse_equivalent": false,
+      "reason": "different_product_issue_transfer_vs_virtual_card",
+      "labeler_model": "gpt-5-mini"
+    }
+  }
+}

@@ -20,9 +20,10 @@ _judge_candidate_similarity: contextvars.ContextVar[float | None] = contextvars.
 )
 DEFAULT_JUDGE_TIMEOUT_SECONDS = 5.0
 DEFAULT_JUDGE_REASONING_EFFORT = "low"
-# GPT-5 Responses API: 128 is enough for compact JSON with reasoning_effort=low; lower values often truncate.
-DEFAULT_JUDGE_MAX_OUTPUT_TOKENS = 512
-DEFAULT_JUDGE_CHAT_MAX_TOKENS = 512
+# The judge returns only ``{"reuse": bool, "reason": str}``; 128 tokens leaves
+# enough room for low-effort reasoning while keeping a gray-zone call bounded.
+DEFAULT_JUDGE_MAX_OUTPUT_TOKENS = 128
+DEFAULT_JUDGE_CHAT_MAX_TOKENS = 128
 DEFAULT_JUDGE_ANSWER_PREVIEW_CHARS = 200
 _JUDGE_SYSTEM_PROMPT = (
     "You are a strict semantic cache verifier. Return only compact JSON with keys reuse (bool) and reason (string). "
@@ -77,6 +78,23 @@ def _env_falsy(name: str, *, default: str) -> bool:
     return os.environ.get(name, default).strip().lower() in {"0", "false", "no", "off"}
 
 
+def neighbor_judge_enabled_from_env() -> bool:
+    """Return whether CLI serving should attach the bounded neighbor judge.
+
+    An explicit ``NEIGHBOR_JUDGE_ENABLED`` value always wins. Otherwise a
+    configured cloud key or OpenAI-compatible endpoint enables the judge
+    automatically, which keeps the safe default friction-free for first runs.
+    """
+
+    explicit = os.environ.get("NEIGHBOR_JUDGE_ENABLED", "").strip()
+    if explicit:
+        return _env_truthy("NEIGHBOR_JUDGE_ENABLED")
+    return bool(
+        os.environ.get("SEMANTIC_CACHE_JUDGE_BASE_URL", "").strip()
+        or os.environ.get("OPENAI_API_KEY", "").strip()
+    )
+
+
 def _judge_timeout_seconds() -> float:
     return float(os.environ.get("SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS", str(DEFAULT_JUDGE_TIMEOUT_SECONDS)))
 
@@ -129,9 +147,13 @@ def default_llm_neighbor_judge_from_env() -> NeighborJudge | None:
 
 
 def neighbor_judge_from_env(*, strict: bool = False) -> NeighborJudge | None:
-    """CLI wiring: ``NEIGHBOR_JUDGE_ENABLED=1`` attaches the default LLM judge (gpt-5-mini, etc.)."""
+    """Build the CLI judge from a configured backend unless explicitly disabled.
 
-    if not _env_truthy("NEIGHBOR_JUDGE_ENABLED"):
+    ``NEIGHBOR_JUDGE_ENABLED=0`` disables it. If the flag is unset, a cloud API
+    key or OpenAI-compatible endpoint enables it automatically.
+    """
+
+    if not neighbor_judge_enabled_from_env():
         return None
     judge = make_default_llm_neighbor_judge()
     if judge is not None:

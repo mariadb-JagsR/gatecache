@@ -185,6 +185,9 @@ gated-semantic-cache eval queries-pairs \
 ## Artifact Policy
 
 Use `docs/generated_eval_reports/` for ad hoc reruns. That directory is gitignored.
+The complete inventory of committed scenario sources, third-party inputs,
+labels, and canonical reports is in
+[`evaluation_data.md`](evaluation_data.md).
 
 Keep a generated report in version control only when:
 

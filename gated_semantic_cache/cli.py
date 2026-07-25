@@ -57,7 +57,7 @@ from gated_semantic_cache.embeddings.backends import (
     make_offline_fake_embedder,
     make_openai_embedder,
 )
-from gated_semantic_cache.serving.llm_judge import neighbor_judge_from_env
+from gated_semantic_cache.serving.llm_judge import neighbor_judge_enabled_from_env, neighbor_judge_from_env
 from gated_semantic_cache.serving.policy import build_exact_key
 from gated_semantic_cache.serving.pipeline import SemanticCachePipeline
 
@@ -570,7 +570,7 @@ def _judge_policy_for_cache_cli(args: argparse.Namespace) -> JudgePolicy:
     max_calls = getattr(args, "neighbor_judge_max_calls", None)
     if max_calls is None:
         max_calls = _env_int("NEIGHBOR_JUDGE_MAX_CALLS")
-    judge_enabled = _env_flag_enabled("NEIGHBOR_JUDGE_ENABLED")
+    judge_enabled = neighbor_judge_enabled_from_env()
     if getattr(args, "no_judge", False) or not judge_enabled:
         return JudgePolicy(
             enabled=False,

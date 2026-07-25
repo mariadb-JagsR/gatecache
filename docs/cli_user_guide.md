@@ -247,7 +247,7 @@ gated-semantic-cache cache clear --namespace default --yes
 | `SEMANTIC_CACHE_LIVE_MODEL` | Chat model for `ask`/`chat` misses and `query`/`repl --live-llm` |
 | `SEMANTIC_CACHE_LIVE_BASE_URL` | OpenAI-compatible live-answer API (e.g. `http://localhost:11434/v1` for Ollama) |
 | `SEMANTIC_CACHE_LIVE_API_KEY` | Optional separate key for live answers |
-| `NEIGHBOR_JUDGE_ENABLED` | When `1`/`true`/`yes`, `ask`/`chat`/`query`/`repl`/`cache` attach the default LLM judge |
+| `NEIGHBOR_JUDGE_ENABLED` | Explicit judge override: `0` disables; when unset, a configured backend enables it automatically |
 | `SEMANTIC_CACHE_JUDGE_BASE_URL` | Local OpenAI-compatible judge API (e.g. `http://localhost:11434/v1` for Ollama) |
 | `SEMANTIC_CACHE_JUDGE_MODEL` | Judge model (`gpt-5-mini` cloud default; `llama3.1:8b` local default) |
 | `SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS` | Judge HTTP timeout (use `30` for Ollama under load) |
@@ -256,9 +256,9 @@ gated-semantic-cache cache clear --namespace default --yes
 | `NEIGHBOR_JUDGE_MAX_CALLS` | Fallback if `--neighbor-judge-max-calls` omitted |
 | `SEMANTIC_OK_MIN_ROUTE_CONFIDENCE` | Fallback for `--semantic-ok-min-route-confidence` (`query` / `repl`) |
 
-For optional LLM neighbor judging, set `NEIGHBOR_JUDGE_ENABLED=1` and either `OPENAI_API_KEY` (cloud) or `SEMANTIC_CACHE_JUDGE_BASE_URL` (local Ollama/vLLM). Optional tuning: `SEMANTIC_CACHE_JUDGE_MODEL`, `SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS`, `SEMANTIC_CACHE_JUDGE_REASONING_EFFORT`. Library API auto-wiring uses `SEMANTIC_CACHE_DEFAULT_JUDGE=0` to opt out.
+The bounded neighbor judge runs after retrieval only for candidates needing verification. It is enabled automatically when `OPENAI_API_KEY` or `SEMANTIC_CACHE_JUDGE_BASE_URL` is configured; set `NEIGHBOR_JUDGE_ENABLED=0` or pass `--no-judge` to opt out. Its prompt uses a truncated answer preview and bounded context, and its compact JSON response is capped at 128 tokens. Tune with `SEMANTIC_CACHE_JUDGE_MODEL`, `SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS`, and `SEMANTIC_CACHE_JUDGE_REASONING_EFFORT`.
 
-### Local judge with Ollama
+### Fast judge backends: Ollama or Groq
 
 Ollama serves the **gray-zone judge only**. Embeddings still come from OpenAI (`OPENAI_API_KEY`); a local judge does not switch embedding backends.
 
@@ -277,7 +277,16 @@ SEMANTIC_CACHE_JUDGE_MODEL=llama3.1:8b
 SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=30
 ```
 
-When `SEMANTIC_CACHE_JUDGE_BASE_URL` is set, the judge uses that OpenAI-compatible endpoint even if `OPENAI_API_KEY` is present. **Set `SEMANTIC_CACHE_JUDGE_MODEL` to a model the local server serves** (e.g. `llama3.1:8b` for Ollama). Leaving `gpt-5-mini` in `.env` from a cloud setup will make Ollama fail every judge call. vLLM, llama.cpp, and Groq work the same way — point `SEMANTIC_CACHE_JUDGE_BASE_URL` at their `/v1` chat API.
+When `SEMANTIC_CACHE_JUDGE_BASE_URL` is set, the judge uses that OpenAI-compatible endpoint even if `OPENAI_API_KEY` is present. **Set `SEMANTIC_CACHE_JUDGE_MODEL` to a model the endpoint serves** (e.g. `llama3.1:8b` for Ollama). Leaving `gpt-5-mini` in `.env` from a cloud setup will make Ollama fail every judge call.
+
+For Groq, use its OpenAI-compatible endpoint and a Groq API key:
+
+```bash
+SEMANTIC_CACHE_JUDGE_BASE_URL=https://api.groq.com/openai/v1
+SEMANTIC_CACHE_JUDGE_API_KEY=...
+SEMANTIC_CACHE_JUDGE_MODEL=llama-3.1-8b-instant
+SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=5
+```
 
 Re-run the banking trap benchmark:
 

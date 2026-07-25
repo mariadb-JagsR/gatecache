@@ -6,11 +6,25 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 
-> **Early-stage research software (0.1.0).** The safety results below are from
+> **Early-stage open-source project (0.1.0).** The safety results below are from
 > curated evaluation suites, not a guarantee for arbitrary production traffic.
 > Calibrate the cache on your own domain before deployment.
 
 If your LLM app caches by cosine similarity today, you likely have this bug: two prompts that differ only by a case ID, a negation, or a date embed at near-1.0 similarity — so a threshold cache serves the first prompt's answer to the second. Wrong answer, zero latency, full confidence.
+
+```text
+Cached: Show the dispute details for case #D-7781
+New:    Show the dispute details for case #D-7782
+```
+
+Those are different disputes, even if the vectors look almost identical. A second common trap is:
+
+```text
+Cached: Are overdraft fees waived?
+New:    Are overdraft fees not waived?
+```
+
+One word reverses the answer. The chart below is the same problem measured across identifier swaps, negation, freshness, and action traps.
 
 ![Two banking queries one digit apart embed at 0.997 cosine similarity; a threshold-only cache passes both and serves the first case's private answer to the second user.](docs/readme_assets/cosine_trap.svg)
 
@@ -20,6 +34,10 @@ On a 94-query banking adversarial suite, a cosine-only cache served a **wrong** 
 |---|---|---|
 | **False reuse** (wrong answers served) | **0%** (0/67) | 51% (34/67) |
 | **Paraphrase recall** (real reuse recovered) | **67%** (18/27) | 56% (15/27) |
+
+![Scoreboard: GatedSemanticCache produced 0% false reuse and 67% paraphrase recall, versus 51% false reuse and 56% recall for the cosine-only baseline.](docs/blog_assets/scoreboard.svg)
+
+![Cosine similarity of safe paraphrases versus must-not-reuse traps. The distributions overlap, so a single cutoff cannot separate them.](docs/blog_assets/cosine_overlap.svg)
 
 GatedSemanticCache keeps embeddings for retrieval, then adds routing, structured checks, facet gates, and an optional bounded judge before it serves a cached answer:
 
@@ -185,11 +203,10 @@ from gated_semantic_cache.integrations.langchain import GatedLangChainCache
 set_llm_cache(GatedLangChainCache.from_sqlite(
     db_path=".gated-semantic-cache/cache.sqlite3",
     namespace="product-support",
-    enable_llm_judge=False,  # turn on after configuring a judge backend
 ))
 ```
 
-On a miss, LangChain calls the model normally and then updates the cache. Later equivalent prompts can return from `exact_cache` or `semantic_cache`. Pass `embeddings=` to reuse your app's embedding object, or let the adapter build OpenAI embeddings from the environment.
+On a miss, LangChain calls the model normally and then updates the cache. Later equivalent prompts can return from `exact_cache` or `semantic_cache`. The bounded judge is enabled when a judge backend is configured; pass `enable_llm_judge=False` only when you intentionally want to disable it. Pass `embeddings=` to reuse your app's embedding object, or let the adapter build OpenAI embeddings from the environment.
 
 ---
 
@@ -203,12 +220,11 @@ from gated_semantic_cache import JudgePolicy, PutPolicy, SemanticCache
 cache = SemanticCache.from_sqlite(
     db_path=".gated-semantic-cache/cache.sqlite3",
     namespace="product-support",
-    default_judge_policy=JudgePolicy(enabled=False),
 )
 
 try:
     query = "Does the product support namespace isolation?"
-    hit = cache.get(query, judge_policy=JudgePolicy(enabled=False))
+    hit = cache.get(query)
     if hit is None:
         response = app_fetches_answer(query)
         cache.put(query, response, policy=PutPolicy(semantic_mode="auto"))
@@ -225,9 +241,16 @@ A complete runnable version is in [`examples/basic_cache.py`](examples/basic_cac
 
 ---
 
-## Optional Gray-Zone Judge
+## Bounded Gray-Zone Judge
 
-The neighbor judge is post-retrieval only and off by default in the CLI. Enable it when you want an LLM to verify borderline semantic hits:
+The neighbor judge is post-retrieval only. It is enabled automatically when `OPENAI_API_KEY` or `SEMANTIC_CACHE_JUDGE_BASE_URL` is configured; set `NEIGHBOR_JUDGE_ENABLED=0` or pass `--no-judge` to opt out.
+
+Deterministic gates catch explicit conflicts such as IDs, quantities, and
+negation. The judge is reserved for residual intent questions those rules
+cannot enumerate—for example, whether a cached “benefits” answer can satisfy a
+new “risks” question about the same entity.
+
+It runs only after retrieval for candidates that need verification, not for every request. Its prompt contains the new query, candidate query, a truncated answer preview, and bounded recent context; its response is compact JSON and capped at 128 tokens. Timeout and per-request call caps keep fallback safe and predictable.
 
 ```bash
 NEIGHBOR_JUDGE_ENABLED=1
@@ -236,7 +259,16 @@ SEMANTIC_CACHE_JUDGE_MODEL=llama3.1:8b
 SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=30
 ```
 
-Embeddings still use OpenAI. Ollama here can handle live answers and, optionally, gray-zone reuse decisions.
+Embeddings still use OpenAI. Ollama here can handle live answers and gray-zone reuse decisions.
+
+For fast hosted inference, Groq works through the same OpenAI-compatible path:
+
+```bash
+SEMANTIC_CACHE_JUDGE_BASE_URL=https://api.groq.com/openai/v1
+SEMANTIC_CACHE_JUDGE_API_KEY=...
+SEMANTIC_CACHE_JUDGE_MODEL=llama-3.1-8b-instant
+SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=5
+```
 
 ---
 
@@ -282,6 +314,10 @@ On a 94-query banking adversarial suite using `text-embedding-3-small`:
 
 The baseline is worse on both axes. Identifier swaps and negations were 100% false reuse on the baseline and 0% false reuse with the gated stack.
 
+### Where cosine-only reuse fails
+
+![False reuse by trap category: identifier swaps and negation are the strongest failures, with freshness, principal, action, tier, and product swaps also crossing the cosine threshold.](docs/blog_assets/fpr_by_trap_type.svg)
+
 Reproduce the eval:
 
 ```bash
@@ -289,9 +325,29 @@ python3 -m gated_semantic_cache.eval.banking_adversarial_eval --suite full100 \
   --report-json docs/banking_adversarial_report_full100.json
 ```
 
-See also [`docs/eval_summary_report.md`](docs/eval_summary_report.md) and [`docs/blog_draft.md`](docs/blog_draft.md).
+See also [`docs/eval_summary_report.md`](docs/eval_summary_report.md),
+[`docs/evaluation_data.md`](docs/evaluation_data.md), and
+[`docs/blog_draft.md`](docs/blog_draft.md).
 
 Exact commands, seeds, thresholds, and artifact policy are in [`docs/eval_reproducibility.md`](docs/eval_reproducibility.md).
+
+---
+
+## Production Roadmap
+
+The benchmarked implementation uses SQLite and local FAISS. The target
+production architecture adds:
+
+- a service boundary with authentication, quotas, tenant-enforced namespaces,
+  TTL policy, judge budgets, and audit traces;
+- **GridGain** for the shared low-latency distributed response cache; and
+- **MariaDB** for durable metadata and high-performance vector similarity
+  search with MariaDB Vector.
+
+GridGain and MariaDB are roadmap integrations, not components used to produce
+the results above. Current work also focuses on recovering paraphrase recall,
+measuring p50/p95 judge latency and cost (including Groq), and expanding
+adversarial evaluation with external contributions.
 
 ---
 

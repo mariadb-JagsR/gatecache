@@ -1,17 +1,8 @@
-# Similarity is not safety
+# Want Faster LLM Responses? Rethink Your Semantic Caching Strategy
 
-## Why identifiers, negation, and freshness break one-threshold semantic caches
+## Similarity is not accuracy: why one threshold can return the wrong answer faster
 
-> Engineering article draft. All numbers are from a reproducible, curated eval
-> (`gated_semantic_cache/eval/banking_adversarial_eval.py`, `--suite full100`); raw report in
-> `docs/banking_adversarial_report_full100.json`. Figures are committed SVGs under
-> `docs/blog_assets/`, regenerated from the report by
-> `python3 -m gated_semantic_cache.eval.generate_blog_assets`. The project is
-> early-stage research software, not a production safety guarantee.
-
----
-
-GatedSemanticCache is an open-source experiment in precision-first response
+GatedSemanticCache is an open-source project building precision-first response
 reuse for LLM applications. We built it to make cache decisions inspectable:
 reuse when independent checks agree, and call the live model when they do not.
 
@@ -23,13 +14,15 @@ second.
 
 Two different disputes. One wrong answer, delivered with full confidence and zero latency.
 
+![The cosine-only trap: two dispute queries one digit apart score 0.997 similarity, so a threshold cache serves the first case's answer for the second case.](readme_assets/png/cosine_trap.png)
+
 We wanted to know how often this can happen under deliberate pressure. So we built a 94-candidate adversarial test set
 for retail banking and measured a standard similarity cache against it. On the queries where a
 wrong answer matters — identifier lookups, negations, balances, actions — the similarity cache
 served a wrong cached answer **51% of the time**. This post is about why that happens, and what
 we did instead. These are curated traps, not a claim that 51% of ordinary production traffic fails.
 
-## What semantic caching is supposed to do
+## Semantic caching is fast—until similarity lies
 
 LLM calls are slow and expensive. If someone already asked the same question, you should reuse
 the answer instead of paying for it again. The hard part is "the same question," because users
@@ -47,7 +40,7 @@ query → embed → nearest neighbor → cosine ≥ 0.85 ? reuse : call the mode
 This is genuinely useful. For FAQ-style traffic where paraphrases dominate and a wrong reuse is a
 minor annoyance, it works well and it's cheap to run. We are not here to tell you it's worthless.
 
-## The common baseline is one number
+## Why one cosine threshold is not enough
 
 Many semantic-cache examples and common configurations use the same core:
 embed the prompt, find the nearest cached prompt, and compare cosine similarity
@@ -79,7 +72,7 @@ We can show this directly. We took 94 banking queries — 27 genuine paraphrases
 reuse, and 67 traps that must not — and plotted every one by its cosine similarity to the cached
 query. Same embedding model for all of them.
 
-![Cosine similarity of safe paraphrases (green) versus traps (red) across 94 banking queries on identical embeddings, with the 0.85 cutoff marked. The two distributions overlap; identifier swaps and negations cluster above 0.85.](blog_assets/cosine_overlap.svg)
+![Cosine similarity of safe paraphrases (green) versus traps (red) across 94 banking queries on identical embeddings, with the 0.85 cutoff marked. The two distributions overlap; identifier swaps and negations cluster above 0.85.](blog_assets/png/cosine_overlap.png)
 
 The two distributions **interleave**. The median trap (0.851) is about as similar as the median
 paraphrase (0.869), and **30 of the 67 traps are *more* similar to their cached query than the
@@ -91,13 +84,58 @@ identifier traps and you also reject most real paraphrases — your hit rate col
 enough to catch the paraphrases and you serve every trap. The property a similarity-only cache
 depends on — that distance predicts safety — simply does not hold on this traffic.
 
+## What we found in existing semantic-cache products
+
+The semantic-cache ecosystem has already solved a lot of difficult plumbing.
+Our conclusion was not that existing projects are unsophisticated; it was that
+storage, retrieval, and integration are further along than the default
+answer-reuse decision.
+
+**[GPTCache](https://gptcache.readthedocs.io/en/stable/usage.html)** is the
+broadest toolkit we studied. It supports prompt preprocessors, multiple vector
+stores, eviction policies, chained caches, post-selection strategies, and
+pluggable evaluators—including exact match, embedding distance, ONNX models,
+and user-defined evaluation. We particularly liked its separation between the
+text used for exact lookup and the text sent for embedding, its provider-aware
+preprocessors, and its `next_cache` multi-level design. In its common
+search-distance configuration, however, a score and configured threshold still
+decide whether the retrieved response is reusable unless the application adds
+a richer evaluator.
+
+**[RedisVL SemanticCache](https://redis.io/docs/latest/develop/ai/redisvl/api/cache/)**
+provides strong operational building blocks: Redis-backed vector search, TTL,
+configurable vectorizers, adjustable distance thresholds, and filterable
+metadata with query-time filter expressions. Those filters are valuable for
+tenant, account, or application isolation when the caller supplies the right
+scope. After filtering, semantic eligibility is still based on vector distance
+against a threshold.
+
+**[LiteLLM](https://docs.litellm.ai/docs/caching/all_caches)** makes caching
+easy to adopt at the proxy layer and supports many storage backends, including
+Redis and Qdrant semantic caches. Its semantic-cache configuration exposes an
+embedding model and similarity threshold, which is exactly the low-friction
+experience many teams want. The proxy solves integration and deployment; it
+does not by itself know whether one changed identifier, negation, or timeframe
+invalidates the cached answer.
+
+That distinction shaped our direction. Existing products are often extensible
+enough to host additional policy, but the common out-of-the-box primitive is
+still “retrieve a close prompt, then apply a threshold.” GatedSemanticCache
+makes answer-equivalence policy first-class: route before retrieval, constrain
+scope, compare structured facts and facets, and spend a bounded judge only on
+the ambiguity that remains.
+
+Our cosine-only baseline is therefore not a benchmark of every feature or
+possible configuration in GPTCache, RedisVL, or LiteLLM. It isolates the common
+vector-plus-threshold reuse mode and asks where that mode breaks.
+
 ## What we did instead
 
 Our starting principle: **decide reuse on routing, structure, and intent — not on distance
 alone.** Embeddings stay as the retrieval engine. We add a control plane on top of them, and four
 checks that can each independently veto a reuse.
 
-![Current control-plane flow: an exact SQLite lookup runs first; routing, scoped FAISS retrieval, structured and facet gates, and an optional bounded neighbor judge decide semantic reuse; uncertainty falls back to a live model call.](blog_assets/architecture.svg)
+![GatedSemanticCache control plane: exact-cache fast exit, routing before retrieval, scoped ANN candidates, independent structured and facet vetoes, a bounded neighbor judge for ambiguity, and live fallback with write-back.](readme_assets/png/architecture.png)
 
 Each layer answers a different question:
 
@@ -124,8 +162,65 @@ Each layer answers a different question:
    yes/no reuse decision. It's post-retrieval, optional, and budget-capped — not an LLM on every
    request.
 
+### Why use an LLM judge at all?
+
+Deterministic gates are best for mismatches we can name precisely: identifiers,
+numbers, units, negation, scope, and freshness. They cannot enumerate every
+semantic distinction that changes an answer. “What are the risks?” and “What
+are the benefits?” may share every extracted entity and still need different
+responses. The judge handles that residual question: **would the cached answer
+fully answer the new query?**
+
+This is deliberately not a second answer-generation call. It is a small binary
+classifier placed after retrieval and deterministic gates. The prompt contains
+only the new query, cached query, a bounded answer preview (200 characters by
+default), and at most three recent user queries. The response is compact JSON
+with a 128-token output cap. Calls are timeout-bounded (five seconds by
+default), capped per request, observable, and fail closed to a live answer when
+the model errors or returns invalid output.
+
+[Groq](https://groq.com/) is a particularly attractive judge backend for this
+design: its fast hosted inference is available through an OpenAI-compatible
+endpoint, so the cache can use a small model such as
+`llama-3.1-8b-instant` without changing the pipeline:
+
+```bash
+SEMANTIC_CACHE_JUDGE_BASE_URL=https://api.groq.com/openai/v1
+SEMANTIC_CACHE_JUDGE_API_KEY=...
+SEMANTIC_CACHE_JUDGE_MODEL=llama-3.1-8b-instant
+SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=5
+SEMANTIC_CACHE_JUDGE_MAX_OUTPUT_TOKENS=128
+NEIGHBOR_JUDGE_MAX_CALLS=2
+```
+
+The point is not that a judge is free; it is that a fast, tightly bounded judge
+is spent only where deterministic evidence and similarity are insufficient.
+Provider-specific p50/p95 latency and cost are measurements we intend to
+publish rather than assume.
+
 The critical design choice: **every veto falls back to a live answer.** A missed cache hit costs
 latency and money. A wrong cache hit costs trust. We bias hard toward the first.
+
+### LangChain integration is already included
+
+For LangChain applications, the control plane is a cache adapter rather than an
+application rewrite. `GatedLangChainCache` implements LangChain's `BaseCache`,
+so the existing model call path stays unchanged:
+
+```python
+from langchain_core.globals import set_llm_cache
+from gated_semantic_cache.integrations.langchain import GatedLangChainCache
+
+set_llm_cache(GatedLangChainCache.from_sqlite(
+    db_path=".gated-semantic-cache/cache.sqlite3",
+    namespace="product-support",
+))
+```
+
+LangChain calls the model normally on a miss and updates the cache afterward.
+Later requests can return through exact or gated semantic reuse. Applications
+can supply their existing embedding object and choose whether to configure the
+bounded judge.
 
 ## Results
 
@@ -140,16 +235,18 @@ and a configured bounded judge. The historical command-line suite name is
 | **False reuse rate** (wrong answers served) | **0%** (0/67) | **51%** (34/67) |
 | **Recall** (real paraphrases reused) | **67%** (18/27) | 56% (15/27) |
 
-![Scoreboard: false reuse 0% for our stack versus 51% for the baseline; recall 67% versus 56%. Better on both axes.](blog_assets/scoreboard.svg)
+![Scoreboard: false reuse 0% for our stack versus 51% for the baseline; recall 67% versus 56%. Better on both axes.](blog_assets/png/scoreboard.png)
 
 The cosine cache is worse on *both* axes at once: it serves wrong answers on half the traps **and**
 recovers fewer genuine paraphrases. That's not a safety/recall tradeoff — it's strictly dominated.
 The reason it under-performs on recall too is the same overlap problem: many real paraphrases sit
 at 0.71–0.85, below the cutoff, so the baseline misses them while happily serving traps above it.
 
+### Where similarity fails: the trap categories
+
 Breaking the false reuse down by trap type makes the failure legible:
 
-![False reuse rate by trap type: the cosine-only baseline wrongly serves 100% of identifier swaps and negations, 50% of freshness traps, and 20-38% of the rest, while our stack is 0% on every category.](blog_assets/fpr_by_trap_type.svg)
+![False reuse rate by trap type: the cosine-only baseline wrongly serves 100% of identifier swaps and negations, 50% of freshness traps, and 20-38% of the rest, while our stack is 0% on every category.](blog_assets/png/fpr_by_trap_type.png)
 
 | Trap type | Baseline false reuse | Our stack |
 |-----------|---------------------|-----------|
@@ -212,10 +309,14 @@ domain that would be expensive to get wrong, and see where a similarity threshol
 served them. If your traffic is genuinely FAQ-shaped, you may find a plain cosine cache is fine —
 and that's a useful thing to learn before you ship one.
 
-The code, report, and reproducibility guide are public at
-[github.com/mariadb-JagsR/gated-semantic-cache](https://github.com/mariadb-JagsR/gated-semantic-cache).
-Open a “Submit an adversarial trap pair” issue with the near-duplicate that
-would most worry you in production. Synthetic or redacted prompts only.
+The [source code](https://github.com/mariadb-JagsR/gated-semantic-cache),
+[raw banking report](https://github.com/mariadb-JagsR/gated-semantic-cache/blob/main/docs/banking_adversarial_report_full100.json),
+and [reproducibility guide](https://github.com/mariadb-JagsR/gated-semantic-cache/blob/main/docs/eval_reproducibility.md)
+are public. If this direction is useful,
+**[star the repository](https://github.com/mariadb-JagsR/gated-semantic-cache)**
+so you can follow the project—and so more engineers can challenge it. Open a “Submit an
+adversarial trap pair” issue with the near-duplicate that would most worry you
+in production. Synthetic or redacted prompts only.
 
 ## What's next
 
@@ -224,18 +325,26 @@ persists cached answers and metadata, while a local FAISS snapshot handles
 retrieval. The control plane — routing, structured checks, facet gates, and the
 optional judge — is backend-agnostic by design.
 
-The open work is deliberately concrete:
+The next phase is production readiness:
 
+- **A production service boundary.** Authentication, quotas, tenant-enforced
+  namespaces, TTL policy, judge budgets, and auditable traces around every
+  reuse decision.
+- **GridGain as the distributed cache.** Exact responses and reusable payloads
+  move from a single-process cache to a shared, low-latency data grid with
+  distributed expiry and eviction.
+- **MariaDB for durable storage and vector retrieval.** Metadata, audit history,
+  and embeddings can live together, with MariaDB Vector providing high-
+  performance similarity search instead of a process-local FAISS index.
 - **Recover recall without giving back safety.** Facet over-rejection and judge
   calibration are the highest-leverage targets.
-- **Measure latency and cost.** Publish p50/p95 stage latency, judge invocation
-  rate, and per-request cost instead of assuming them.
+- **Measure latency and cost.** Publish p50/p95 stage latency, Groq judge
+  invocation rate, and per-request cost instead of assuming them.
 - **Expand external evaluation.** Add contributed legal, operations, commerce,
   and developer-tool traps, with per-namespace calibration.
-- **Add production adapters.** A service boundary, TTL enforcement, and
-  pluggable relational or distributed backends remain roadmap work. MariaDB
-  Vector is one candidate for SQL-native retrieval; it was not used for the
-  results in this article.
+
+GridGain and MariaDB describe the target production architecture; they were
+not used to produce the benchmark results in this article.
 
 The architectural bet is that safety policy belongs in the control plane while
 storage and retrieval remain replaceable. The repository is public precisely
@@ -249,5 +358,6 @@ are different questions, and a cache that can't tell them apart will be confiden
 when it's most expensive to be.
 
 What is the near-duplicate in your domain that a cosine cache would get wrong?
-Bring it to the repository and help us test the control plane against cases we
-did not anticipate.
+[Star the repository](https://github.com/mariadb-JagsR/gated-semantic-cache)
+and bring us that pair. Help us test the control plane against cases we did not
+anticipate.

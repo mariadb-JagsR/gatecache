@@ -11,6 +11,8 @@ historical design material.
 - [Design](design.md) — current decision pipeline and safety invariants
 - [Evaluation reproducibility](eval_reproducibility.md) — datasets, settings,
   commands, and artifact policy
+- [Evaluation data](evaluation_data.md) — where each public scenario, label,
+  third-party corpus, and canonical report is preserved
 - [Decision trace example](decision_trace_example.md) — one identifier swap
   from routing decision to live fallback
 
@@ -27,13 +29,10 @@ historical design material.
 The adversarial suites are curated research evaluations, not estimates of
 production incident rates or guarantees for unseen traffic.
 
-## Publication draft
+## Engineering article
 
-- [Engineering article draft](blog_draft.md) — public narrative under editorial
-  review; figures are generated from the banking report
-- [LinkedIn post draft](linkedin_post_draft.md) — concise native launch post
-- [Publication guide](publication_guide.md) — Medium metadata, image assets, and
-  launch order
+- [Engineering article](blog_draft.md) — public narrative with figures generated
+  from the banking report
 
 ## Maintainer and historical material
 

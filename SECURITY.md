@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-GatedSemanticCache is pre-1.0 research software. Security fixes are applied to
-the latest commit on the default branch.
+GatedSemanticCache is a pre-1.0 open-source project. Security fixes are applied
+to the latest commit on the default branch.
 
 ## Reporting a vulnerability
 

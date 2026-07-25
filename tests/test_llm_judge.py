@@ -14,6 +14,7 @@ from gated_semantic_cache.serving.llm_judge import (
     _judge_prompt,
     _parse_decision,
     make_default_llm_neighbor_judge,
+    neighbor_judge_enabled_from_env,
     neighbor_judge_from_env,
     set_judge_candidate_similarity,
 )
@@ -59,8 +60,26 @@ def test_local_judge_system_prompt_defaults_to_reuse_for_how_to_paraphrases() ->
     assert "replication performance" in _LOCAL_JUDGE_FEWSHOT
 
 
-def test_neighbor_judge_from_env_disabled_by_default(monkeypatch) -> None:
+def test_neighbor_judge_from_env_disabled_without_backend(monkeypatch) -> None:
     monkeypatch.delenv("NEIGHBOR_JUDGE_ENABLED", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("SEMANTIC_CACHE_JUDGE_BASE_URL", raising=False)
+    assert neighbor_judge_from_env() is None
+
+
+def test_neighbor_judge_auto_enables_when_cloud_backend_configured(monkeypatch) -> None:
+    monkeypatch.delenv("NEIGHBOR_JUDGE_ENABLED", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+
+    assert neighbor_judge_enabled_from_env() is True
+    assert callable(neighbor_judge_from_env())
+
+
+def test_neighbor_judge_explicit_disable_overrides_configured_backend(monkeypatch) -> None:
+    monkeypatch.setenv("NEIGHBOR_JUDGE_ENABLED", "0")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+
+    assert neighbor_judge_enabled_from_env() is False
     assert neighbor_judge_from_env() is None
 
 
@@ -260,12 +279,12 @@ def test_llm_judge_parse_decision_accepts_embedded_json() -> None:
     assert decision == {"reuse": True, "reason": "paraphrase"}
 
 
-def test_llm_judge_default_max_output_tokens_is_512() -> None:
-    assert DEFAULT_JUDGE_MAX_OUTPUT_TOKENS == 512
+def test_llm_judge_default_max_output_tokens_is_128() -> None:
+    assert DEFAULT_JUDGE_MAX_OUTPUT_TOKENS == 128
 
 
-def test_llm_judge_default_chat_max_tokens_is_512() -> None:
-    assert DEFAULT_JUDGE_CHAT_MAX_TOKENS == 512
+def test_llm_judge_default_chat_max_tokens_is_128() -> None:
+    assert DEFAULT_JUDGE_CHAT_MAX_TOKENS == 128
 
 
 def _entry(query: str, payload: dict[str, object]) -> SemanticCacheEntry:
