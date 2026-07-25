@@ -5,19 +5,13 @@ alwaysApply: true
 
 # GatedSemanticCache Direction
 
-- Production code lives at the repo root under `gated_semantic_cache/`. The old prototype was archived outside this repo; regression prompts are vendored under `tests/fixtures/legacy_eval/`.
-- Treat `MockRuleBasedGatekeeper` and similar rule-only paths as deterministic scaffolding for tests and regressions, not as the preferred product architecture.
-- Do not steer new work back toward `mock`-led design decisions unless the task is explicitly about tests, regression reproduction, or deterministic ablations.
-- Do not re-center GatedSemanticCache on `provider_split`, LLM gatekeepers, rich semantic extraction, or always-on LLM judges. Treat those as archived research/comparison context.
-- The current design is exact cache first, cheap routing classifier second, scoped FAISS/HNSW retrieval third, then lightweight metadata/structured gates with a two-threshold decision:
-  - above the high-confidence threshold, return the cached answer only when scope, freshness, metadata, and margin gates pass
-  - between the low watermark and high-confidence threshold, optionally invoke a bounded gray-zone LLM judge to pick a winner or skip cache
-  - below the low watermark, skip cache and go live
-- Any live LLM judge must be post-retrieval only, bounded by timeout/call/cost controls, observable, and fail safe to a live answer.
-- Keep the core cache engine domain-agnostic. Do not add healthcare-specific, finance-specific, DBA-specific, or other domain-specific rules to the shared engine.
-- Treat remaining open work primarily as:
-  - calibrating high and low semantic thresholds from evals
-  - reducing gray-zone judge latency, token cost, and invocation rate
-  - improving pre-retrieval routing / standalone-vs-mutation handling
-  - refining scope control via `cache_namespace` and `reuse_scope_key`
-- Use the old exact-field-only baseline mainly as a comparison point or lightweight fallback, not as the default design recommendation in new architectural discussions.
+- Production code lives under `gated_semantic_cache/`. Legacy comparison artifacts are in `tests/fixtures/legacy_eval/` — not on the serving path.
+- Do not reintroduce archived patterns: `provider_split`, LLM gatekeepers, rich semantic extraction, or always-on LLM judges. Those exist only in legacy fixtures and research docs.
+- The serving path is: exact cache → routing classifier → scoped FAISS/HNSW retrieval → lightweight structured/facet gates → optional bounded gray-zone neighbor judge → live fallback.
+- Two-threshold semantic decision:
+  - at or above `semantic_threshold`: reuse when scope, freshness, metadata, and margin gates pass
+  - between `semantic_low_watermark` and `semantic_threshold`: optionally invoke the bounded gray-zone judge
+  - below `semantic_low_watermark`: skip cache and go live
+- Any neighbor judge must be post-retrieval only, bounded by timeout/call/cost controls, observable, and fail safe to a live answer.
+- Keep the core cache engine domain-agnostic. Domain-specific evals live under `gated_semantic_cache/eval/`; do not add healthcare/finance/DBA rules to the shared engine.
+- Open work focus: threshold calibration, reducing judge latency/cost/invocation rate, routing improvements, scope control via `cache_namespace` and `reuse_scope_key`.

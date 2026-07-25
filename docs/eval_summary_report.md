@@ -1,7 +1,7 @@
 # Semantic Cache Evaluation Summary
 
-**Status:** Internal research report (May 2026; updated June 2026 with retail-banking benchmark)  
-**Purpose:** Synthesize all benchmark results to date and articulate the product value of the `next/` semantic cache design versus similarity-only approaches (e.g. GPTCache-style vector lookup, LiteLLM/Redis semantic cache).
+**Status:** Public research report (May 2026; updated June 2026 with retail-banking benchmark)
+**Purpose:** Synthesize all benchmark results to date and articulate the product value of GatedSemanticCache versus similarity-only approaches.
 
 ---
 
@@ -28,7 +28,7 @@ We evaluated our design across **four complementary benchmarks**:
 
 ### Architecture under test
 
-The `next/` cache follows a deliberate ordering:
+GatedSemanticCache follows a deliberate ordering:
 
 1. **Exact cache first** — byte-normalized key hits before any embedding work.
 2. **Cheap routing classifier** — decides whether a query may enter semantic reuse at all (`SEMANTIC_OK`, `SKIP_CACHE`, `EXACT_ONLY`, `THREAD_SCOPED_ONLY`).
@@ -377,7 +377,7 @@ Every decision emits trace fields: routing label, similarity, reject reason, jud
 
 ## Comparative positioning vs GPTCache-style caching
 
-| Capability | GPTCache-style (vector-only) | Our `next/` design |
+| Capability | Similarity-only baseline | GatedSemanticCache |
 |------------|------------------------------|---------------------|
 | Embedding retrieval | Yes | Yes |
 | Exact cache | Optional / separate | First-class, ordered first |
@@ -439,8 +439,6 @@ When speaking to different audiences, lead with the benchmark that matches their
 ## Reproducibility
 
 ```bash
-cd next
-
 # Quora full suite (1,000 pairs)
 for seed in 42 43 44; do
   gated-semantic-cache eval quora-pairs --limit 200 --seed $seed \

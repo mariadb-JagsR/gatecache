@@ -75,3 +75,22 @@ def test_retail_filter_constraints_are_extracted() -> None:
     assert "categorical:color:black:None" in canonical
     assert "categorical:attribute:made in us:None" in canonical
     assert "categorical:attribute:doesn't fade:None" in canonical
+
+
+def test_waist_length_copula_paraphrase_passes_gate() -> None:
+    sq1 = extract_structured_query("buy pant - waist 32, length 32 and color is brown")
+    sq2 = extract_structured_query("purchase pant - waist is 32, length is 32 and color must be brown")
+    sig = compute_structured_critical_signature(sq1)
+    assert sig is not None
+    assert structured_reuse_gate(sq2, _entry_with_sig(sig)) is None
+
+
+def test_structured_reuse_verified_when_signatures_match() -> None:
+    from gated_semantic_cache.serving.structured_reuse_gate import structured_reuse_verified
+
+    sq1 = extract_structured_query("buy pant - waist 32, length 32 and color is brown")
+    sq2 = extract_structured_query("purchase pant - waist is 32, length is 32 and color must be brown")
+    sig = compute_structured_critical_signature(sq1)
+    assert sig is not None
+    entry = _entry_with_sig(sig)
+    assert structured_reuse_verified(sq2, entry) is True

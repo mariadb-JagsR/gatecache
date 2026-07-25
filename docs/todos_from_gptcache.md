@@ -3,8 +3,8 @@
 Source: https://gptcache.readthedocs.io/en/latest/configure_it.html
 
 This is a small backlog of concrete ideas from GPTCache that are compatible with
-our `next/` architecture. It is **not** a redesign and it does not override
-anything in `semantic_cache_redesign_for_cursor.md` or `implementation_contract.md`.
+the current architecture. It does not override `implementation_contract.md` or
+the current serving-path constraints.
 
 ## Explicitly out of scope
 

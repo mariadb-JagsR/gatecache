@@ -46,7 +46,6 @@ Reports: [honest+judge](./queries_pairs_honest_judge-on.json), [semantic_ok+judg
 ## Reproduce
 
 ```bash
-cd next
 gated-semantic-cache eval queries-pairs --route-policy honest \
   --report-json docs/queries_pairs_eval/queries_pairs_honest_judge-on.json
 gated-semantic-cache eval queries-pairs --route-policy semantic_ok \

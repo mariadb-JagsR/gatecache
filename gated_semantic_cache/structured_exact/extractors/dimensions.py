@@ -8,7 +8,10 @@ from gated_semantic_cache.structured_exact.schema import Constraint
 DIM_RE = re.compile(r"\b(\d{1,3})x(\d{1,3})\b", re.I)
 SIZE_RE = re.compile(r"\bsize\s+([a-z0-9x.-]+)\b", re.I)
 UNIT_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*(inch|inches|cm|mm|gb|tb)\b", re.I)
-NAMED_MEASURE_RE = re.compile(r"\b(waist|length|inseam)\s+(\d+(?:\.\d+)?)\b", re.I)
+NAMED_MEASURE_RE = re.compile(
+    r"\b(waist|length|inseam|width|height|chest|hip)\s+(?:(?:is|are|must be|should be)\s+)?(\d+(?:\.\d+)?)\b",
+    re.I,
+)
 CAPACITY_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*(gb|tb)\b", re.I)
 
 

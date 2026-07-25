@@ -1,5 +1,5 @@
 {
-  "dataset_path": "/Users/jagsramnarayan-mariadb/Documents/skysql/develop/python_programs/semantic_cache/next/data/quora/quora_duplicate_questions.tsv",
+  "dataset_path": "data/quora/quora_duplicate_questions.tsv",
   "model": "text-embedding-3-small",
   "semantic_threshold": 0.86,
   "semantic_low_watermark": 0.7,

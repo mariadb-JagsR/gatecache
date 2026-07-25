@@ -1,6 +1,7 @@
 # Quora pairs — GPTCache-style vector-only baseline (1000 pairs)
 
-Comparison of **GPTCache-style similarity-only** lookup vs the full `next/` stack on the same 1000 labeled pairs used in [pooled summary](./quora_pairs_pooled_1000.md).
+Comparison of a **similarity-only** lookup baseline versus GatedSemanticCache on
+the same 1,000 labeled pairs used in the [pooled summary](./quora_pairs_pooled_1000.md).
 
 ## What `vector_only` means
 
@@ -56,12 +57,11 @@ Reports: `quora_pairs_*_vector-only.json` in this directory.
 
 3. **Seed 42 is an outlier for vector-only FPR** (12% vs ~3–6% on other seeds). Aggregate across seeds before tuning; do not over-weight a single slice.
 
-4. **Design takeaway:** If the product goal is maximum cache reuse on paraphrases with acceptable FPR, a pure similarity baseline is a strong lower bound on recall. The `next/` stack’s value is **controlling the tail** (facet/scope/metadata conflicts) and **bounding gray-zone risk with a judge** — not raw recall on clean paraphrase pairs.
+4. **Design takeaway:** If the product goal is maximum cache reuse on paraphrases with acceptable FPR, a pure similarity baseline is a strong lower bound on recall. GatedSemanticCache’s value is **controlling the tail** (facet/scope/metadata conflicts) and **bounding gray-zone risk with a judge** — not raw recall on clean paraphrase pairs.
 
 ## Reproduce
 
 ```bash
-cd next
 for seed in 42 43 44; do
   gated-semantic-cache eval quora-pairs --limit 200 --seed $seed \
     --route-policy vector_only \

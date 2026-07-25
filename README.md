@@ -1,226 +1,199 @@
 # GatedSemanticCache
 
-**Similarity is not safety.** Most semantic caches decide reuse with one number: cosine similarity above a threshold. That works for FAQ paraphrases. On real traffic — identifiers, negations, freshness, actions — it fails badly.
+**A semantic cache that knows when _not_ to reuse.**
 
-GatedSemanticCache keeps embeddings as the **retrieval engine** and adds a **control plane** on top: routing, structured matching, facet gates, and an optional bounded gray-zone judge. Each layer can independently veto a reuse. Every veto falls back to a live answer.
+[![CI](https://github.com/mariadb-JagsR/gated-semantic-cache/actions/workflows/ci.yml/badge.svg)](https://github.com/mariadb-JagsR/gated-semantic-cache/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 
-> Full write-up with charts and per-trap breakdown: [`docs/blog_draft.md`](docs/blog_draft.md)
+> **Early-stage research software (0.1.0).** The safety results below are from
+> curated evaluation suites, not a guarantee for arbitrary production traffic.
+> Calibrate the cache on your own domain before deployment.
 
----
+If your LLM app caches by cosine similarity today, you likely have this bug: two prompts that differ only by a case ID, a negation, or a date embed at near-1.0 similarity — so a threshold cache serves the first prompt's answer to the second. Wrong answer, zero latency, full confidence.
 
-## The problem
+![Two banking queries one digit apart embed at 0.997 cosine similarity; a threshold-only cache passes both and serves the first case's private answer to the second user.](docs/readme_assets/cosine_trap.svg)
 
-A user asks your assistant: *"Show the dispute details for case #D-7781."* You cache the answer. A minute later another user asks: *"Show the dispute details for case #D-7782."*
+On a 94-query banking adversarial suite, a cosine-only cache served a **wrong** cached answer **51% of the time**. GatedSemanticCache served **0%** — while *recovering more* genuine paraphrases (67% vs 56%). Same embeddings; the difference is the control plane on top.
 
-The two queries embed to **0.997 cosine similarity**. A standard similarity cache serves the first user's answer to the second. Two different disputes. One wrong answer, zero latency, full confidence.
+| | GatedSemanticCache | Cosine-only baseline |
+|---|---|---|
+| **False reuse** (wrong answers served) | **0%** (0/67) | 51% (34/67) |
+| **Paraphrase recall** (real reuse recovered) | **67%** (18/27) | 56% (15/27) |
 
-The usual pattern is simple and cheap:
+GatedSemanticCache keeps embeddings for retrieval, then adds routing, structured checks, facet gates, and an optional bounded judge before it serves a cached answer:
 
+```text
+fast when the answer is safely reusable
+live when reuse is uncertain
 ```
-query → embed → nearest neighbor → cosine ≥ 0.85 ? reuse : call the model
-```
 
-Off-the-shelf semantic caches (LiteLLM, Redis semantic cache, GPTCache) differ in backends and TTLs, but the **reuse decision** is usually the same: one embedding distance against one cutoff.
+Wrong cache hits are worse than missed cache hits.
 
-That assumes **more similar means safer to reuse**. On many domains, it doesn't.
+### When to use it
 
-| Trap type | Example | Typical cosine |
-|-----------|---------|----------------|
-| Identifier swap | `#D-7781` vs `#D-7782` | 0.997 |
-| Negation | "fees waived" vs "fees **NOT** waived" | 0.965 |
-| Freshness | "today's mortgage rate" asked tomorrow | ~1.0 (stale) |
-| Action | "Cancel my pending Zelle payment" | N/A — not a reusable lookup |
-
-These sit at or above common thresholds. Embeddings can't reliably separate them from genuine paraphrases.
-
-![Cosine similarity of safe paraphrases versus traps on 94 banking queries. The distributions overlap; there is no cutoff that catches paraphrases without serving traps.](docs/blog_assets/cosine_overlap.svg)
-
-We measured this on a **94-query banking adversarial suite** (27 should-reuse paraphrases, 67 must-not-reuse traps). On high-risk queries, a cosine-only baseline at 0.85 served a **wrong cached answer 51% of the time**. The median trap (0.851) is about as similar as the median paraphrase (0.869); 30 traps were *more* similar to their cached query than the median true paraphrase.
-
-There is no magic threshold. Raise it to block identifier and negation traps and recall collapses. Lower it to catch paraphrases and you serve the traps.
+Use a plain cosine cache for low-risk FAQ traffic where wrong reuse is a minor annoyance. Reach for GatedSemanticCache when **identifiers, polarity, freshness, user scope, or actions** matter — that is exactly where similarity-only caching is most likely to be confidently wrong.
 
 ---
 
-## Our approach
+## Start Here
 
-**Decide reuse on routing, structure, and intent — not on distance alone.**
-
-![Control-plane flow: routing → exact/structured match → vector retrieval → facet gates → optional gray-zone judge. Any failed check falls back to a live model call.](docs/blog_assets/architecture.svg)
-
-Each layer answers a different question:
-
-1. **Routing classifier** — Should this query be cached at all? Labels every query `SEMANTIC_OK`, `EXACT_ONLY`, `THREAD_SCOPED_ONLY`, or `SKIP_CACHE`. Actions, freshness-sensitive lookups, and personal-data requests hit `SKIP_CACHE` *before* any vector lookup.
-
-2. **Exact / structured match** — Do load-bearing identifiers match? `#D-7781` and `#D-7782` produce different structured keys and never collide, regardless of embedding similarity.
-
-3. **Facet gates** — Do entities, quantities, and polarity agree? Catches negation flips, account-type swaps, and named-entity conflicts that embeddings smooth over.
-
-4. **Bounded gray-zone judge** — For borderline cases, one cheap, timeout-bounded LLM call makes the yes/no reuse decision. Post-retrieval, optional, budget-capped — not an LLM on every request.
-
-**Design bias:** a missed cache hit costs latency and money; a wrong cache hit costs trust. We bias hard toward the first.
-
----
-
-## Results (banking adversarial suite)
-
-Same `text-embedding-3-small` vectors. Baseline: cosine-only at 0.85. GatedSemanticCache: routing + structured match + facet gates + judge (threshold 0.86).
-
-| Metric | GatedSemanticCache | Cosine-only baseline |
-|--------|-------------------|----------------------|
-| **False reuse** (wrong answers served) | **0%** (0/67) | **51%** (34/67) |
-| **Recall** (paraphrases reused) | **67%** (18/27) | 56% (15/27) |
-
-![Scoreboard: 0% false reuse vs 51% baseline; 67% recall vs 56%.](docs/blog_assets/scoreboard.svg)
-
-The baseline is worse on **both** axes — not a safety/recall tradeoff. Identifier swaps and negations: **100% false reuse** on the baseline, **0%** on our stack.
-
-Reproduce the eval:
+GatedSemanticCache currently installs from GitHub and requires Python 3.11 or
+newer:
 
 ```bash
-python3 -m gated_semantic_cache.eval.banking_adversarial_eval --suite full100 \
-  --report-json docs/banking_adversarial_report_full100.json
-```
-
-See also [`docs/eval_summary_report.md`](docs/eval_summary_report.md) for healthcare, finance, and Quora comparisons.
-
----
-
-## Quick start
-
-```bash
+git clone https://github.com/mariadb-JagsR/gated-semantic-cache.git
+cd gated-semantic-cache
 python -m pip install -e '.[dev]'
 ```
 
-Copy the sample environment file and add your OpenAI key:
+If `gated-semantic-cache` is not on your path, use the module form:
+
+```bash
+python -m gated_semantic_cache ask "What is semantic caching?"
+```
+
+Copy the environment file:
 
 ```bash
 cp env.example .env
 $EDITOR .env
 ```
 
-At minimum, set:
+For this release, embeddings use OpenAI. Live answers can use OpenAI or any OpenAI-compatible local chat server.
+
+OpenAI-only:
 
 ```bash
 OPENAI_API_KEY=...
-```
-
-The CLI reads `.env` automatically. You can also pass `--openai-api-key` for one-off runs.
-
-### 1. Start with the REPL
-
-The REPL is the easiest way to learn the cache behavior. It keeps one pipeline alive in memory, so repeated prompts can hit the exact cache or semantic cache while you experiment.
-
-```bash
-gated-semantic-cache repl
-```
-
-Try these:
-
-```text
-query> What is semantic caching?
-query> What is semantic caching?
-```
-
-The second query should show an exact-cache hit.
-
-Now try a safe paraphrase:
-
-```text
-query> instructions for getting from JFK to Manhattan
-query> how to get from JFK airport to manhattan
-```
-
-The second query should be eligible for semantic reuse if it clears the threshold and gates.
-
-Then try queries that should go live instead of reusing unsafe cache entries:
-
-```text
-query> Explain account fees
-query> Explain account fees but not overdraft fees
-query> what? that is wrong
-query> Show today's revenue in apac
-```
-
-Look at the JSON trace fields:
-
-- `routing_label`
-- `exact_cache_hit`
-- `semantic_lookup_attempted`
-- `top_candidate_similarity`
-- `semantic_post_ann_reject_reason`
-- `neighbor_judge_invoked`
-- `insert_performed`
-
-Important: `gated-semantic-cache repl` is **in-memory only**. It is for learning and debugging. Its cache disappears when the process exits.
-
-### 2. Tweak `.env`
-
-Useful knobs while experimenting:
-
-```bash
-# Embeddings
 OPENAI_MODEL=text-embedding-3-small
-
-# Main semantic reuse threshold
-SEMANTIC_THRESHOLD=0.86
-
-# Optional low-confidence route downgrade
-SEMANTIC_OK_MIN_ROUTE_CONFIDENCE=0.55
-EXACT_ONLY_MIN_ROUTE_CONFIDENCE=0.55
-
-# Enable the optional post-retrieval neighbor judge path
-NEIGHBOR_JUDGE_ENABLED=1
-
-# Configure the LLM-backed judge used by that path
-SEMANTIC_CACHE_DEFAULT_JUDGE=1
-SEMANTIC_CACHE_JUDGE_MODEL=gpt-5-mini
-SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=5.0
-SEMANTIC_CACHE_JUDGE_REASONING_EFFORT=low
-SEMANTIC_CACHE_JUDGE_MAX_OUTPUT_TOKENS=128
-
-# Durable cache location for `gated-semantic-cache cache ...`
+SEMANTIC_CACHE_LIVE_MODEL=gpt-4o-mini
 GATED_SEMANTIC_CACHE_DB=.gated-semantic-cache/cache.sqlite3
 ```
 
-See `env.example` for the full list.
-
-### 3. Use the durable cache CLI
-
-Use the `cache` subcommands when you want data to survive restarts. They persist rows in SQLite and store a FAISS vector snapshot beside the database.
-
-SQLite + FAISS is the local developer backend. A production persistent distributed cache backend and MariaDB Vector integration for larger scale, shared storage, and better operational performance are planned next.
-
-Default database path:
-
-1. `$GATED_SEMANTIC_CACHE_DB`, if set
-2. Otherwise `./.gated-semantic-cache/cache.sqlite3` under the current directory
-
-Write one answer:
+Ollama for live answers, OpenAI for embeddings:
 
 ```bash
-gated-semantic-cache cache put \
-  -q "What is semantic caching?" \
-  --response-json '{"answer":"Reuse of stored responses.","success":true}'
+OPENAI_API_KEY=...
+OPENAI_MODEL=text-embedding-3-small
+SEMANTIC_CACHE_LIVE_BASE_URL=http://localhost:11434/v1
+SEMANTIC_CACHE_LIVE_MODEL=llama3.1:8b
+GATED_SEMANTIC_CACHE_DB=.gated-semantic-cache/cache.sqlite3
 ```
 
-Read it back, even from a new shell:
+Start Ollama if you use the local live-answer path:
 
 ```bash
-gated-semantic-cache cache get \
-  -q "What is semantic caching?" \
-  --no-judge
+brew install ollama
+brew services start ollama          # or: ollama serve
+ollama pull llama3.1:8b
 ```
 
-Inspect or clear the durable store:
+---
+
+## The Two-Minute Demo
+
+`ask` is the main CLI path. It uses a persistent SQLite cache by default:
+
+```text
+$GATED_SEMANTIC_CACHE_DB
+or ./.gated-semantic-cache/cache.sqlite3
+```
+
+First ask: miss, call live model, store the answer.
 
 ```bash
-gated-semantic-cache cache stats
-gated-semantic-cache cache clear --yes
+gated-semantic-cache ask "What is semantic caching?"
 ```
 
-Full CLI reference: [`docs/cli_user_guide.md`](docs/cli_user_guide.md).
+You should see output shaped like:
 
-### 4. Use it from Python
+```text
+<answer text>
+
+Source: live | Similarity: n/a | Judge: no | Latency: 842.6 ms | Stored: yes
+```
+
+Ask the same thing again:
+
+```bash
+gated-semantic-cache ask "What is semantic caching?"
+```
+
+Now you should see:
+
+```text
+Source: exact_cache
+```
+
+Ask a safe paraphrase:
+
+```bash
+gated-semantic-cache ask "Explain semantic caching in one sentence"
+```
+
+If the similarity and gates pass, you should see:
+
+```text
+Source: semantic_cache | Similarity: ...
+```
+
+If the gates are not confident, GatedSemanticCache calls the live model again. That is expected.
+
+Restart your shell and run the same prompt again. The cache still works because the answer, metadata, and FAISS snapshot are persisted under `.gated-semantic-cache/`.
+
+---
+
+## The Aha Moment
+
+Try a prompt that looks dangerously similar but should not reuse:
+
+```bash
+gated-semantic-cache ask "Show the dispute details for case #D-7781"
+gated-semantic-cache ask "Show the dispute details for case #D-7782"
+```
+
+A plain cosine cache can see these as almost identical. GatedSemanticCache should not serve the first case's answer for the second case. The second request should go live, unless your app has explicitly cached that exact second case.
+
+That is the core value: it does not just find similar prompts, it asks whether reuse is safe.
+
+For the full decision trace:
+
+```bash
+gated-semantic-cache ask "Show the dispute details for case #D-7782" --trace
+```
+
+Look for fields like `source`, `top_candidate_similarity`, `semantic_post_ann_reject_reason`, `structured_critical_preview`, and `neighbor_judge_invoked`.
+
+See the [worked decision trace](docs/decision_trace_example.md) for the
+corresponding committed evaluation row.
+
+---
+
+## LangChain Quick Integration
+
+`GatedLangChainCache` implements LangChain's `BaseCache`, so a LangChain app can use the same persistent cache:
+
+```bash
+python -m pip install -e '.[dev,langchain]'
+```
+
+```python
+from langchain_core.globals import set_llm_cache
+from gated_semantic_cache.integrations.langchain import GatedLangChainCache
+
+set_llm_cache(GatedLangChainCache.from_sqlite(
+    db_path=".gated-semantic-cache/cache.sqlite3",
+    namespace="product-support",
+    enable_llm_judge=False,  # turn on after configuring a judge backend
+))
+```
+
+On a miss, LangChain calls the model normally and then updates the cache. Later equivalent prompts can return from `exact_cache` or `semantic_cache`. Pass `embeddings=` to reuse your app's embedding object, or let the adapter build OpenAI embeddings from the environment.
+
+---
+
+## Python API
 
 For app code, start with `SemanticCache.from_sqlite(...)` so exact rows, semantic entries, and the FAISS snapshot persist across processes.
 
@@ -248,70 +221,133 @@ finally:
 
 `SemanticCache.from_components(...)` is useful for tests and custom backends. If you pass `ExactCache()` and `SemanticStore()` directly, that cache is in-memory unless you add your own persistence.
 
-### 4a. Drop into a LangChain app
+A complete runnable version is in [`examples/basic_cache.py`](examples/basic_cache.py).
 
-`GatedLangChainCache` implements LangChain's `BaseCache`, so any LangChain app routes its LLM calls through the full gated pipeline by setting the cache once — nothing else in the app changes. Install the extra:
+---
 
-```bash
-pip install "gated-semantic-cache[langchain]"
-```
+## Optional Gray-Zone Judge
 
-```python
-from langchain_core.globals import set_llm_cache
-from gated_semantic_cache.integrations.langchain import GatedLangChainCache
-
-set_llm_cache(GatedLangChainCache.from_sqlite(
-    db_path=".gated-semantic-cache/cache.sqlite3",
-    namespace="product-support",
-    # similarity_threshold=0.88,   # defaults to $SEMANTIC_THRESHOLD, then 0.86
-    # enable_llm_judge=True,       # gray-zone judge on by default (uses a cheap/fast model)
-    # ttl_seconds=3600,
-))
-```
-
-The constructor surfaces the few knobs LangChain can't pass per call: `namespace`, `similarity_threshold`, `enable_llm_judge`, `ttl_seconds`. Judge internals (model, timeout, similarity ceiling, ambiguity margin, max calls) come from the environment, the same as `SemanticCache` — see [env.example](env.example).
-
-Pass a LangChain `embeddings=` object (Redis-style) to reuse your app's embedder, or let it build OpenAI embeddings from the environment. `llm_string` (LangChain's serialized model + params) is ignored by default so the same question reuses across models; set `isolate_by_llm=True` to scope per model config. For full control, wrap a pre-built cache directly: `GatedLangChainCache(cache=SemanticCache.from_sqlite(...), semantic_mode="auto")`.
-
-### 5. Exercise specific pieces
-
-These commands are useful once the basics make sense:
+The neighbor judge is post-retrieval only and off by default in the CLI. Enable it when you want an LLM to verify borderline semantic hits:
 
 ```bash
-# Classifier only; no OpenAI key required.
-gated-semantic-cache route "Show today's revenue in apac" "Explain semantic caching"
+NEIGHBOR_JUDGE_ENABLED=1
+SEMANTIC_CACHE_JUDGE_BASE_URL=http://localhost:11434/v1
+SEMANTIC_CACHE_JUDGE_MODEL=llama3.1:8b
+SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=30
+```
 
-# One-shot live/demo path. This is not the durable cache workflow.
-gated-semantic-cache query -q "Explain what semantic caching is"
+Embeddings still use OpenAI. Ollama here can handle live answers and, optionally, gray-zone reuse decisions.
 
-# Offline checks.
-gated-semantic-cache eval routing
+---
+
+## Why Cosine Alone Fails
+
+Off-the-shelf semantic caches — GPTCache, Redis semantic cache, LiteLLM's proxy cache — all reduce the reuse decision to one number against one cutoff. That single number assumes "more similar" means "safer to reuse." On real traffic it does not. These prompts all embed *above* a typical 0.85 threshold, yet none is safe to reuse:
+
+| Trap type | Example | Typical cosine |
+|-----------|---------|----------------|
+| Identifier swap | `#D-7781` vs `#D-7782` | 0.997 |
+| Negation | "fees waived" vs "fees not waived" | 0.965 |
+| Freshness | "today's mortgage rate" asked tomorrow | ~1.0 |
+| Action | "Cancel my pending Zelle payment" | not reusable |
+
+There is no threshold that admits the real paraphrases and rejects these traps — the distributions overlap. GatedSemanticCache treats embeddings as retrieval, not as the final reuse decision.
+
+---
+
+## How It Works
+
+The exact cache answers verbatim repeats instantly. On a miss, embeddings retrieve candidates, then a stack of independent gates — each able to veto on its own — decides whether reuse is actually safe. Any veto falls back to a live answer.
+
+![GatedSemanticCache control plane: exact cache runs first and returns instantly on a hit; on a miss, a routing classifier, vector retrieval, and a stack of gates (structured, facet, and a bounded gray-zone judge) decide whether reuse is safe; any veto or miss falls back to a live answer that is written back to the cache.](docs/readme_assets/architecture.svg)
+
+1. **Exact cache**: verbatim repeats return immediately — no embedding, no routing.
+2. **Routing classifier**: decides whether the query is semantically reusable, exact-only, thread-scoped, or should skip cache before any vector lookup.
+3. **Scoped vector retrieval**: finds plausible candidates inside the caller's namespace, version, and reuse scope.
+4. **Structured and facet gates**: block reuse when load-bearing identifiers, entities, quantities, negation, or protected tokens conflict.
+5. **Bounded neighbor judge**: optional, post-retrieval, timeout-bounded, and call-capped — it reviews eligible ambiguous candidates and can confirm a reuse or veto it. Clear-cut cases skip it.
+
+The design bias is deliberate: a missed hit costs latency and money; a wrong hit costs trust.
+
+---
+
+## Results
+
+On a 94-query banking adversarial suite using `text-embedding-3-small`:
+
+| Metric | GatedSemanticCache | Cosine-only baseline |
+|--------|-------------------|----------------------|
+| False reuse | 0% (0/67) | 51% (34/67) |
+| Paraphrase recall | 67% (18/27) | 56% (15/27) |
+
+The baseline is worse on both axes. Identifier swaps and negations were 100% false reuse on the baseline and 0% false reuse with the gated stack.
+
+Reproduce the eval:
+
+```bash
 python3 -m gated_semantic_cache.eval.banking_adversarial_eval --suite full100 \
   --report-json docs/banking_adversarial_report_full100.json
 ```
 
-### Tests
+See also [`docs/eval_summary_report.md`](docs/eval_summary_report.md) and [`docs/blog_draft.md`](docs/blog_draft.md).
+
+Exact commands, seeds, thresholds, and artifact policy are in [`docs/eval_reproducibility.md`](docs/eval_reproducibility.md).
+
+---
+
+## CLI Cheatsheet
+
+```bash
+# Product path: persistent cache, live answer on miss
+gated-semantic-cache ask "What is semantic caching?"
+gated-semantic-cache chat
+
+# Raw persistent cache operations
+gated-semantic-cache cache put \
+  -q "What is semantic caching?" \
+  --response-json '{"answer":"Reuse of stored responses.","success":true}'
+gated-semantic-cache cache get -q "What is semantic caching?" --no-judge
+gated-semantic-cache cache stats
+gated-semantic-cache cache clear --yes
+
+# Diagnostics and evals
+gated-semantic-cache route "Show today's revenue in apac" "Explain semantic caching"
+gated-semantic-cache query -q "Explain what semantic caching is"
+gated-semantic-cache eval routing
+```
+
+Full CLI reference: [`docs/cli_user_guide.md`](docs/cli_user_guide.md).
+
+---
+
+## Tests
 
 ```bash
 pytest -q
 ```
 
-Tests use deterministic offline embedding stubs. CLI `query` / `cache get` / `cache put` call the OpenAI embedding API when configured.
+Tests use deterministic offline embedding stubs. CLI `ask`, `chat`, `query`, `cache get`, and `cache put` call the OpenAI embedding API when configured.
 
 ---
 
-## Repository layout
+## Repository Layout
 
-- `gated_semantic_cache/` — package (`routing/`, `cache/`, `serving/`, `structured_exact/`, `eval/`, …)
-- `tests/` — unit and regression tests
-- `docs/` — eval reports, CLI guide, blog draft and figures
-- `semantic_cache_redesign_for_cursor.md` — source architecture document
+- `gated_semantic_cache/`: package code (`routing/`, `cache/`, `serving/`, `structured_exact/`, `eval/`)
+- `tests/`: unit and regression tests
+- `docs/`: public guides, design notes, evaluation reports, and figures
+- `docs/README.md`: documentation index and status of each document
 
 ---
 
-## When to use what
+## Bring Your Own Traps
 
-- **FAQ-shaped traffic** where wrong reuse is a minor annoyance → a plain cosine cache may be fine. Run your own pairs first.
-- **Identifiers, polarity, freshness, or actions** → similarity alone will be confidently wrong exactly when it is most expensive to be. That is what GatedSemanticCache is for.
+The most useful thing you can do is run the eval on *your* domain. The harness accepts `(cached_query, [candidate, should_reuse])` scenarios — drop in the near-duplicates that would be expensive to get wrong and see where a similarity threshold would have served them. See `gated_semantic_cache/eval/adversarial_cache_eval.py` and the banking suite as a template.
 
-Bring your own near-duplicate pairs: the eval harness accepts `(cached_query, [candidate, should_reuse])` scenarios. See `gated_semantic_cache/eval/adversarial_cache_eval.py` and the banking suite as a template.
+If your traffic is genuinely FAQ-shaped, you may find a plain cosine cache is fine — and that is a useful thing to learn before you ship one.
+
+Open a [trap-pair issue](https://github.com/mariadb-JagsR/gated-semantic-cache/issues/new?template=trap_pair.yml)
+to share a near-duplicate that should or should not reuse an answer.
+
+## License
+
+GatedSemanticCache is available under the [MIT License](LICENSE).

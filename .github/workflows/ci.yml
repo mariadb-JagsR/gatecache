@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  offline-tests:
+    name: Offline deterministic tests
+    runs-on: ubuntu-latest
+    env:
+      SEMANTIC_CACHE_DEFAULT_JUDGE: "0"
+      NEIGHBOR_JUDGE_ENABLED: "0"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package and test extras
+        run: python -m pip install -e '.[dev,langchain]'
+
+      - name: Run offline test suite
+        run: python -m pytest -q

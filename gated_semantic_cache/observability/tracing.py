@@ -46,7 +46,10 @@ class RequestTrace:
     neighbor_judge_invoked: bool = False
     neighbor_judge_skipped_reason: str | None = None
     neighbor_judge_calls_used: int = 0
-    # Populated when SEMANTIC_CACHE_JUDGE_DEBUG=1 and an LLM-backed judge runs.
+    neighbor_judge_latency_ms: float = 0.0
+    # True when insert reused the embedding computed during semantic lookup (avoids a second API call).
+    embedding_reused_on_insert: bool = False
+    # Set when an LLM-backed (or noop) neighbor judge runs.
     neighbor_judge_raw_response: str | None = None
     neighbor_judge_decision: dict[str, Any] | None = None
     neighbor_judge_response_status: str | None = None

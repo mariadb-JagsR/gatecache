@@ -49,6 +49,32 @@ def test_sqlite_put_get_survives_new_instance(tmp_path) -> None:
         c2.close()
 
 
+def test_from_sqlite_reuses_process_default_router(tmp_path) -> None:
+    db = tmp_path / "c.sqlite3"
+    dim = embedding_dim_for_openai_model("text-embedding-3-small")
+    embedder = make_offline_fake_embedder(dimension=dim)
+
+    c1 = SemanticCache.from_sqlite(
+        db_path=db,
+        namespace="tenant-a",
+        embedder=embedder,
+        default_judge_policy=JudgePolicy(enabled=False),
+        use_default_llm_judge=False,
+    )
+    c2 = SemanticCache.from_sqlite(
+        db_path=db,
+        namespace="tenant-a",
+        embedder=embedder,
+        default_judge_policy=JudgePolicy(enabled=False),
+        use_default_llm_judge=False,
+    )
+    try:
+        assert c1._pipeline.router is c2._pipeline.router
+    finally:
+        c1.close()
+        c2.close()
+
+
 def test_namespace_isolation(tmp_path) -> None:
     db = tmp_path / "c.sqlite3"
     dim = embedding_dim_for_openai_model("text-embedding-3-small")

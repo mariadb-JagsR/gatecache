@@ -1,14 +1,15 @@
 # Legacy Evaluation Asset Map
 
-This redesign deliberately reuses evaluation ideas from `../legacy/` without inheriting the old serving architecture.
+The current engine deliberately reuses evaluation ideas preserved under
+`tests/fixtures/legacy_eval/` without inheriting the archived serving architecture.
 
 ## Reused sources
 
-- `../legacy/eval/datasets.py`
+- archived `eval/datasets.py`
   - reused as a prompt source for stable FAQ, freshness-sensitive prompts, anchored identifier prompts, and ambiguous follow-up prompts
-- `../legacy/eval/replay.py`
+- archived `eval/replay.py`
   - reused as a design reference for offline replay and metrics-driven evaluation instead of live-only validation
-- `../legacy/eval/miss_diagnostics.py`
+- archived `eval/miss_diagnostics.py`
   - reused as a design reference for wrong-reuse analysis and for explaining why a candidate should not have been reused
 - legacy trace and replay prompts
   - adapted into the seed routing dataset to keep the redesign grounded in real prompt shapes

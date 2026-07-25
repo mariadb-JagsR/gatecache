@@ -3,6 +3,7 @@ from gated_semantic_cache.cache.exact_cache import ExactCache
 from gated_semantic_cache.cache.semantic_store import SemanticStore
 from gated_semantic_cache.embeddings.backends import embedding_dim_for_openai_model, make_constant_unit_embedder
 from gated_semantic_cache.eval.datasets import build_routing_dataset
+from gated_semantic_cache.models.context import DEFAULT_SEMANTIC_THRESHOLD, RequestContext
 from gated_semantic_cache.routing.classifier import train_default_classifier
 from gated_semantic_cache.serving.neighbor_judge import noop_allow_neighbor_judge
 
@@ -24,6 +25,12 @@ def _cache(
         default_judge_policy=default_judge_policy,
         use_default_llm_judge=False,
     )
+
+
+def test_public_defaults_share_semantic_threshold() -> None:
+    assert DEFAULT_SEMANTIC_THRESHOLD == 0.86
+    assert RequestContext().semantic_threshold == DEFAULT_SEMANTIC_THRESHOLD
+    assert JudgePolicy().similarity_floor == DEFAULT_SEMANTIC_THRESHOLD
 
 
 def test_get_put_exact_with_namespace_only() -> None:

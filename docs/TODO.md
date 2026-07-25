@@ -1,7 +1,17 @@
-# TODO (`next/` semantic cache)
+# TODO
 
-Backlog for the `next/` tree. Broader historical items live in `legacy/TODO.md`.
+Backlog for the current GatedSemanticCache repository.
 Domain-specific rules stay out of the shared engine (see workspace direction).
+
+---
+
+## Pipeline execution optimizations
+
+- [ ] Evaluate lazy structured extraction on the lookup path. Run routing first,
+      then extract structure only when an ANN candidate survives the semantic low
+      watermark or when a live response will be inserted. Compare this with running
+      extraction concurrently with embedding generation; measure end-to-end latency,
+      CPU cost, hit-path latency, and observability impact before changing the order.
 
 ---
 
@@ -70,7 +80,7 @@ fakes. Index dimension must match the chosen model; production wiring is integra
 - [ ] Build a small **attribute-swap** probe set (same template, one constrained
       word changed) to stress “black vs brown” style errors; measure unsafe reuse, not
       just similarity scores.
-- [ ] Document chosen defaults in `next/README.md` once numbers exist (keep engine
+- [ ] Document chosen defaults in `README.md` once numbers exist (keep engine
       domain-agnostic; configuration stays caller-owned).
 
 **References to fold into the eval plan:** public retrieval benchmarks (e.g. MTEB) are

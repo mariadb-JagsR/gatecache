@@ -11,6 +11,7 @@ from typing import Any
 
 from gated_semantic_cache.eval.datasets import build_routing_dataset
 from gated_semantic_cache.models.context import RequestContext
+from gated_semantic_cache.eval.report_paths import portable_report_path
 from gated_semantic_cache.routing.classifier import RoutingClassifier, train_default_classifier
 
 
@@ -97,8 +98,8 @@ def run_queries_regression_report(
             )
         return QueriesRegressionReport(
             generated_at_unix=t0,
-            queries_file=str(path) if queries is None else None,
-            classifier_path=str(classifier_path) if classifier_path else None,
+            queries_file=portable_report_path(path) if queries is None else None,
+            classifier_path=portable_report_path(classifier_path) if classifier_path else None,
             mode=mode,
             rows=rows,
         )
@@ -140,8 +141,8 @@ def run_queries_regression_report(
 
     return QueriesRegressionReport(
         generated_at_unix=t0,
-        queries_file=str(path) if queries is None else None,
-        classifier_path=str(classifier_path) if classifier_path else None,
+        queries_file=portable_report_path(path) if queries is None else None,
+        classifier_path=portable_report_path(classifier_path) if classifier_path else None,
         mode=mode,
         rows=rows,
     )
@@ -155,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         "--queries-file",
         type=Path,
         default=_default_queries_path(),
-        help="Default: next/tests/queries.txt",
+        help="Default: tests/queries.txt",
     )
     parser.add_argument("--classifier", type=Path, default=None, help="Optional saved router .pkl")
     parser.add_argument(

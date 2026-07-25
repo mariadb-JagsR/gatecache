@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from gated_semantic_cache.eval.cache_hit_metrics import CacheHitMetrics, compute_cache_hit_metrics
 from gated_semantic_cache.eval.queries_regression import load_queries_from_file
+from gated_semantic_cache.eval.report_paths import portable_report_path
 from gated_semantic_cache.eval.quora_pairs_eval import (
     RoutePolicy,
     _is_cache_hit,
@@ -329,7 +330,7 @@ def run_queries_pairs_eval(
         routing_blocked=[row.routing_blocked for row in rows],
     )
     return QueryPairEvalReport(
-        queries_file=str(path),
+        queries_file=portable_report_path(path),
         model=model,
         semantic_threshold=threshold,
         semantic_low_watermark=low_watermark,

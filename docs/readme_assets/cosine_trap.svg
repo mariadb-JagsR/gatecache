@@ -1,0 +1,84 @@
+<svg viewBox="0 0 760 360" width="760" height="360" xmlns="http://www.w3.org/2000/svg" role="img" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+  <title>The Cosine-Only Trap: how similar prompts get the same wrong cached answer</title>
+  <desc>Two banking queries one digit apart embed at 0.997 cosine similarity; a threshold-only cache passes both and serves the first case's answer to the second.</desc>
+
+  <rect width="760" height="360" fill="#ffffff"/>
+
+  <text x="380" y="32" text-anchor="middle" font-size="15" font-weight="700" fill="#111">The Cosine-Only Trap</text>
+
+  <!-- ROW 1: Query #D-7781 (correct hit) -->
+  <rect x="16" y="52" width="148" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="90" y="73" text-anchor="middle" font-size="10" fill="#64748b">User query</text>
+  <text x="90" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Case #D-7781?</text>
+
+  <line x1="164" y1="78" x2="198" y2="78" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="198,74 207,78 198,82" fill="#94a3b8"/>
+
+  <rect x="207" y="58" width="100" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="257" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">Embed</text>
+  <text x="257" y="90" text-anchor="middle" font-size="10" fill="#3b82f6">+ ANN search</text>
+
+  <line x1="307" y1="78" x2="341" y2="78" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="341,74 350,78 341,82" fill="#94a3b8"/>
+
+  <rect x="350" y="55" width="148" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="424" y="74" text-anchor="middle" font-size="10" fill="#64748b">Nearest neighbor</text>
+  <text x="424" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">sim = 0.998  &#8805; 0.90</text>
+
+  <line x1="498" y1="78" x2="532" y2="78" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="532,74 541,78 532,82" fill="#94a3b8"/>
+
+  <rect x="541" y="52" width="132" height="52" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <text x="607" y="73" text-anchor="middle" font-size="10" fill="#166534">Cache hit</text>
+  <text x="607" y="90" text-anchor="middle" font-size="13" fill="#15803d">&#10003; Correct</text>
+
+  <!-- ROW 2: Query #D-7782 (wrong hit) -->
+  <rect x="16" y="130" width="148" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="90" y="151" text-anchor="middle" font-size="10" fill="#64748b">User query</text>
+  <text x="90" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Case #D-7782?</text>
+
+  <line x1="164" y1="156" x2="198" y2="156" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="198,152 207,156 198,160" fill="#94a3b8"/>
+
+  <rect x="207" y="136" width="100" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="257" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">Embed</text>
+  <text x="257" y="168" text-anchor="middle" font-size="10" fill="#3b82f6">+ ANN search</text>
+
+  <line x1="307" y1="156" x2="341" y2="156" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="341,152 350,156 341,160" fill="#94a3b8"/>
+
+  <rect x="350" y="133" width="148" height="46" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="424" y="152" text-anchor="middle" font-size="10" fill="#64748b">Nearest neighbor</text>
+  <text x="424" y="169" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">sim = 0.997  &#8805; 0.90</text>
+
+  <line x1="498" y1="156" x2="532" y2="156" stroke="#dc2626" stroke-width="1.5"/>
+  <polygon points="532,152 541,156 532,160" fill="#dc2626"/>
+
+  <rect x="541" y="130" width="132" height="52" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+  <text x="607" y="150" text-anchor="middle" font-size="10" fill="#991b1b">Cache hit &#8212; but&#8230;</text>
+  <text x="607" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">&#10007; Wrong answer</text>
+
+  <line x1="607" y1="104" x2="607" y2="130" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="680" y="113" text-anchor="start" font-size="10" fill="#dc2626">D-7781's answer</text>
+  <text x="680" y="126" text-anchor="start" font-size="10" fill="#dc2626">served here too</text>
+  <line x1="675" y1="110" x2="650" y2="110" stroke="#dc2626" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <line x1="24" y1="205" x2="736" y2="205" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="24" y="218" width="712" height="124" rx="10" fill="#fff8f0" stroke="#fed7aa" stroke-width="1.5"/>
+
+  <text x="46" y="243" font-size="13" font-weight="700" fill="#9a3412">One digit apart &#8212; 0.997 cosine similarity</text>
+
+  <rect x="46" y="254" width="310" height="30" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="62" y="274" font-size="12" fill="#475569">Query 1:</text>
+  <text x="118" y="274" font-size="12" font-weight="600" fill="#0f172a">"Show dispute details for case #D-7781"</text>
+
+  <rect x="46" y="290" width="310" height="30" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="62" y="310" font-size="12" fill="#475569">Query 2:</text>
+  <text x="118" y="310" font-size="12" font-weight="600" fill="#0f172a">"Show dispute details for case #D-7782"</text>
+
+  <text x="380" y="267" font-size="12" fill="#374151">The embeddings are nearly identical.</text>
+  <text x="380" y="285" font-size="12" fill="#374151">A threshold check passes both.</text>
+  <text x="380" y="308" font-size="12" font-weight="600" fill="#dc2626">User 2 receives User 1's private case data.</text>
+  <text x="380" y="328" font-size="11" fill="#6b7280">Wrong answer, delivered with high confidence.</text>
+</svg>

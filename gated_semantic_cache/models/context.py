@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 
+DEFAULT_SEMANTIC_THRESHOLD = 0.86
 DEFAULT_SEMANTIC_LOW_WATERMARK = 0.70
 DEFAULT_EXACT_ONLY_MIN_ROUTE_CONFIDENCE = 0.55
 # Bounded thread context forwarded to post-retrieval judge (caller-maintained).
@@ -27,7 +28,7 @@ class RequestContext:
     # for bounded gray-zone judge context; the engine does not reconstruct conversation history itself.
     prior_user_queries: tuple[str, ...] = ()
     # High-confidence cosine threshold: hits at or above this may be served after deterministic gates.
-    semantic_threshold: float = 0.86
+    semantic_threshold: float = DEFAULT_SEMANTIC_THRESHOLD
     # Low watermark for candidate admission. Candidates between this and semantic_threshold enter the
     # gray-zone path and require a bounded neighbor judge; below this they are filtered before gates.
     semantic_low_watermark: float = DEFAULT_SEMANTIC_LOW_WATERMARK

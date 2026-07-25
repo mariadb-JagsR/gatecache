@@ -71,5 +71,15 @@ def structured_reuse_gate(sq: StructuredQuery, entry: SemanticCacheEntry) -> str
     return None
 
 
+def structured_reuse_verified(sq: StructuredQuery, entry: SemanticCacheEntry) -> bool:
+    """True when high-confidence extraction confirms the same critical signature as the cache entry."""
+    if sq.confidence < _HIGH_STRUCTURED_CONFIDENCE:
+        return False
+    if not entry.structured_critical_signature:
+        return False
+    current_sig = compute_structured_critical_signature(sq)
+    return current_sig is not None and current_sig == entry.structured_critical_signature
+
+
 def identifier_pairs_for_metadata(sq: StructuredQuery) -> dict[str, str]:
     return _identifier_pairs(sq)

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from gated_semantic_cache.eval.cache_hit_metrics import CacheHitMetrics, compute_cache_hit_metrics
+from gated_semantic_cache.eval.report_paths import portable_report_path
 from gated_semantic_cache.models.context import DEFAULT_SEMANTIC_LOW_WATERMARK, RequestContext
 from gated_semantic_cache.observability.tracing import RequestTrace
 from gated_semantic_cache.routing.features import normalize_query_text
@@ -342,7 +343,7 @@ def run_quora_pairs_eval(
         routing_blocked=[row.routing_blocked for row in rows],
     )
     return QuoraPairEvalReport(
-        dataset_path=str(path),
+        dataset_path=portable_report_path(path),
         model=model,
         semantic_threshold=threshold,
         semantic_low_watermark=low_watermark,

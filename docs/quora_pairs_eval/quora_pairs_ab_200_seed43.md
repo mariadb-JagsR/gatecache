@@ -22,7 +22,6 @@ Second held-out sample from the Quora corpus. **Zero overlap** with the seed-42 
 | Judge OFF | [quora_pairs_200_seed43_no-judge.json](./quora_pairs_200_seed43_no-judge.json) |
 
 ```bash
-cd next
 gated-semantic-cache eval quora-pairs --limit 200 --seed 43 --report-json docs/quora_pairs_eval/quora_pairs_200_seed43_judge-on.json
 gated-semantic-cache eval quora-pairs --limit 200 --seed 43 --no-judge --report-json docs/quora_pairs_eval/quora_pairs_200_seed43_no-judge.json
 ```

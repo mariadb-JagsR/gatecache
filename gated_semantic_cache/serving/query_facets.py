@@ -102,6 +102,71 @@ _ENTITY_STOPWORDS = {
     "GBP",
     "JPY",
 }
+# Single-token "entities" from sentence-initial capitalization (e.g. "For last 4 days.") are not
+# proper nouns. Reject them generically; real entities are usually multi-word or distinctive tokens.
+_COMMON_SINGLE_TOKEN_ENTITIES = frozenset(
+    {
+        "a",
+        "also",
+        "and",
+        "are",
+        "be",
+        "been",
+        "before",
+        "but",
+        "can",
+        "could",
+        "did",
+        "do",
+        "does",
+        "during",
+        "for",
+        "furthermore",
+        "had",
+        "has",
+        "have",
+        "hello",
+        "here",
+        "hi",
+        "how",
+        "however",
+        "instead",
+        "is",
+        "may",
+        "might",
+        "must",
+        "need",
+        "no",
+        "nor",
+        "now",
+        "ok",
+        "or",
+        "otherwise",
+        "please",
+        "shall",
+        "should",
+        "since",
+        "so",
+        "sorry",
+        "then",
+        "there",
+        "therefore",
+        "thanks",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "while",
+        "who",
+        "why",
+        "will",
+        "would",
+        "yes",
+        "yet",
+    }
+)
 _SYNONYMS = {
     "nyc": "new york",
     "world war ii": "world war 2",
@@ -200,6 +265,35 @@ def facet_conflict_reason(query: str, entry: SemanticCacheEntry) -> str | None:
     if _with_without_conflict(current, cached):
         return "query_facet_negation_conflict"
     return None
+
+
+_DEFINITION_SUBJECT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^what does (?P<subj>.+?) stand for\??$", re.I),
+    re.compile(r"^what is the full form of (?P<subj>.+?)\??$", re.I),
+    re.compile(r"^full form of (?P<subj>.+?)\??$", re.I),
+    re.compile(r"^what(?:'s| is) the meaning of (?P<subj>.+?)\??$", re.I),
+    re.compile(r"^define (?P<subj>.+?)\??$", re.I),
+    re.compile(r"^what is (?P<subj>.+?)\??$", re.I),
+)
+
+
+def definition_subject(query: str) -> str | None:
+    """Normalized subject token(s) when the query asks what something means or stands for."""
+    normalized = normalize_query_text(query).strip(" ?.")
+    for pattern in _DEFINITION_SUBJECT_PATTERNS:
+        match = pattern.match(normalized)
+        if match:
+            subject = " ".join(match.group("subj").split())
+            return subject or None
+    return None
+
+
+def definition_paraphrase_verified(query: str, entry: SemanticCacheEntry) -> bool:
+    """True when query and cached query are equivalent definition/acronym forms for the same subject."""
+    cached_text = entry.query_text_original or entry.query_text_normalized
+    left = definition_subject(query)
+    right = definition_subject(cached_text)
+    return bool(left and right and left == right)
 
 
 def _cached_facets(entry: SemanticCacheEntry) -> dict[str, list[str]]:
@@ -383,6 +477,8 @@ def _named_entities(query: str) -> list[str]:
         normalized = _normalize_entity(raw)
         if normalized.isdigit():
             continue
+        if not _is_plausible_named_entity(normalized):
+            continue
         if normalized:
             entities.append(normalized)
 
@@ -401,10 +497,27 @@ def _normalize_entity(value: str) -> str:
     return normalized
 
 
+def _is_plausible_named_entity(normalized: str) -> bool:
+    if not normalized:
+        return False
+    tokens = normalized.split()
+    if len(tokens) != 1:
+        return True
+    token = tokens[0]
+    if token in _COMMON_SINGLE_TOKEN_ENTITIES:
+        return False
+    # Two-letter tokens are rarely standalone proper nouns in cache safety checks.
+    return len(token) > 2
+
+
 def _contrast_facets(normalized: str) -> list[str]:
     padded = f" {normalized} "
     facets: list[str] = []
     if re.search(r"\b(what is|define|explain)\b", normalized):
+        facets.append("answer_type:definition")
+    if re.search(r"\bstand for\b", normalized):
+        facets.append("answer_type:definition")
+    if re.search(r"\b(full form|meaning of|acronym for)\b", normalized):
         facets.append("answer_type:definition")
     if re.search(r"\bexample\b", normalized):
         facets.append("answer_type:example")

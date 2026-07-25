@@ -1,0 +1,13 @@
+[
+  {"text": "I am still waiting on my card?", "label": 11, "intent": "card_arrival"},
+  {"text": "What can I do if my card still hasn't arrived after 2 weeks?", "label": 11, "intent": "card_arrival"},
+  {"text": "My card has not arrived yet.", "label": 11, "intent": "card_arrival"},
+  {"text": "Why was my card payment declined?", "label": 15, "intent": "declined_card_payment"},
+  {"text": "My card payment was declined but I have money.", "label": 15, "intent": "declined_card_payment"},
+  {"text": "How do I activate my card?", "label": 0, "intent": "activate_my_card"},
+  {"text": "Can you help me activate my new card?", "label": 0, "intent": "activate_my_card"},
+  {"text": "What is the balance on my account?", "label": 29, "intent": "balance_not_updated_after_bank_transfer"},
+  {"text": "Why hasn't my balance updated after a transfer?", "label": 29, "intent": "balance_not_updated_after_bank_transfer"},
+  {"text": "I need to reset my password.", "label": 42, "intent": "lost_or_stolen_card"},
+  {"text": "My card was stolen, what should I do?", "label": 42, "intent": "lost_or_stolen_card"}
+]

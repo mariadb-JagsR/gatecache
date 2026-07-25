@@ -25,7 +25,6 @@ Each row seeds the cache with `question1`, then probes with `question2`.
 Re-run with the same seed to reproduce the pair list:
 
 ```bash
-cd next
 gated-semantic-cache eval quora-pairs --limit 200 --seed 42
 gated-semantic-cache eval quora-pairs --limit 200 --seed 42 --no-judge
 ```

@@ -33,6 +33,15 @@ def test_structured_exact_rejects_changed_quantity() -> None:
     assert critical_constraints_match(left, right) is False
 
 
+def test_structured_exact_matches_waist_length_copula_paraphrase() -> None:
+    left = extract_structured_constraints("buy pant - waist 32, length 32 and color is brown")
+    right = extract_structured_constraints("purchase pant - waist is 32, length is 32 and color must be brown")
+
+    assert left.confidence >= 0.85
+    assert right.confidence >= 0.85
+    assert critical_constraints_match(left, right) is True
+
+
 def test_structured_exact_benchmark_meets_basic_poc_targets() -> None:
     report = run_structured_exact_benchmark()
 

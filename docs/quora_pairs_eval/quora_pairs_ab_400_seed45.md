@@ -20,7 +20,6 @@ Final large held-out slice. **Zero overlap** with seeds 42, 43, or 44.
 | Judge OFF | [quora_pairs_400_seed45_no-judge.json](./quora_pairs_400_seed45_no-judge.json) |
 
 ```bash
-cd next
 gated-semantic-cache eval quora-pairs --limit 400 --seed 45 --report-json docs/quora_pairs_eval/quora_pairs_400_seed45_judge-on.json
 gated-semantic-cache eval quora-pairs --limit 400 --seed 45 --no-judge --report-json docs/quora_pairs_eval/quora_pairs_400_seed45_no-judge.json
 ```

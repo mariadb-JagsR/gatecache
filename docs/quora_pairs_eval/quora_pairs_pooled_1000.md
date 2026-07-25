@@ -37,7 +37,6 @@ Config constant across runs: `semantic_ok`, threshold `0.86`, low watermark `0.7
 ## Reproduce full suite
 
 ```bash
-cd next
 for seed in 42 43 44; do
   gated-semantic-cache eval quora-pairs --limit 200 --seed $seed --report-json docs/quora_pairs_eval/quora_pairs_200_seed${seed}_judge-on.json
   gated-semantic-cache eval quora-pairs --limit 200 --seed $seed --no-judge --report-json docs/quora_pairs_eval/quora_pairs_200_seed${seed}_no-judge.json

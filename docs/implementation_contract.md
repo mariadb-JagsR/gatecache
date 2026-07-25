@@ -1,6 +1,6 @@
 # GatedSemanticCache Implementation Contract
 
-This checklist translates `semantic_cache_redesign_for_cursor.md` into build-time constraints for the `next/` implementation.
+This checklist captures build-time constraints for the current implementation.
 
 ## Non-negotiable serving path
 
@@ -88,7 +88,7 @@ The redesign is not complete without:
 
 ## Review checklist
 
-Before accepting a change in `next/`, verify:
+Before accepting a change, verify:
 
 - exact cache is still first
 - no LLM was added to normal lookup

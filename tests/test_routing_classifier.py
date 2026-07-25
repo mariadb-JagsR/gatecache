@@ -63,6 +63,9 @@ def test_classifier_keeps_reusable_personal_advice_queries_semantic() -> None:
         classifier.predict("if throat gets sore after travel is this often due to a viral infection").label
         is RoutingLabel.SEMANTIC_OK
     )
+    assert classifier.predict("which otc medication for my tummy ache").label is RoutingLabel.SEMANTIC_OK
+    assert classifier.predict("any otc medication for my stomach ache ?").label is RoutingLabel.SEMANTIC_OK
+    assert classifier.predict("what can I take over the counter for mild indigestion").label is RoutingLabel.SEMANTIC_OK
 
 
 def test_classifier_still_skips_private_or_fresh_personal_state() -> None:
@@ -70,6 +73,24 @@ def test_classifier_still_skips_private_or_fresh_personal_state() -> None:
 
     assert classifier.predict("Check my latest blood glucose reading from my Dexcom.").label is RoutingLabel.SKIP_CACHE
     assert classifier.predict("Show failed login attempts for my account this week").label is RoutingLabel.SKIP_CACHE
+
+
+def test_classifier_still_skips_medical_constraint_risk_queries() -> None:
+    classifier = train_default_classifier(build_routing_dataset())
+
+    assert (
+        classifier.predict("what dose of pepto should I give my 4 year old for stomach pain").label
+        is RoutingLabel.SKIP_CACHE
+    )
+    assert (
+        classifier.predict("I'm pregnant and have stomach pain, what OTC medication can I take?").label
+        is RoutingLabel.SKIP_CACHE
+    )
+    assert classifier.predict("I take warfarin, can I use ibuprofen for stomach pain?").label is RoutingLabel.SKIP_CACHE
+    assert (
+        classifier.predict("I have severe abdominal pain and vomiting blood, what should I take?").label
+        is RoutingLabel.SKIP_CACHE
+    )
 
 
 def test_classifier_routes_challenge_disputes_to_skip_cache() -> None:

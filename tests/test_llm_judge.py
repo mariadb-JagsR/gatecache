@@ -6,10 +6,111 @@ from gated_semantic_cache.serving.llm_judge import (
     DEFAULT_JUDGE_ANSWER_PREVIEW_CHARS,
     DEFAULT_JUDGE_CHAT_MAX_TOKENS,
     DEFAULT_JUDGE_MAX_OUTPUT_TOKENS,
+    DEFAULT_JUDGE_MODEL,
+    DEFAULT_LOCAL_JUDGE_MODEL,
     _JUDGE_SYSTEM_PROMPT,
+    _LOCAL_JUDGE_FEWSHOT,
+    _LOCAL_JUDGE_SYSTEM_PROMPT,
     _judge_prompt,
     _parse_decision,
+    make_default_llm_neighbor_judge,
+    neighbor_judge_from_env,
+    set_judge_candidate_similarity,
 )
+
+
+def test_llm_judge_default_model_is_gpt5_mini() -> None:
+    assert DEFAULT_JUDGE_MODEL == "gpt-5-mini"
+    assert DEFAULT_LOCAL_JUDGE_MODEL == "llama3.1:8b"
+
+
+def test_local_judge_prompt_includes_fewshot_and_similarity() -> None:
+    entry = _entry(
+        "how does one tune replication performance",
+        {"answer": "Replication tuning steps"},
+    )
+    token = set_judge_candidate_similarity(0.944)
+    try:
+        prompt = _judge_prompt(
+            query="how to tune replication performance",
+            entry=entry,
+            context=RequestContext(),
+            local=True,
+        ).lower()
+    finally:
+        from gated_semantic_cache.serving.llm_judge import reset_judge_candidate_similarity
+
+        reset_judge_candidate_similarity(token)
+
+    assert "how does one tune replication performance" in prompt
+    assert "how to tune replication performance" in prompt
+    assert "how_to_paraphrase" in prompt
+    assert "identifier_mismatch" in prompt
+    assert "embedding cosine similarity: 0.944" in prompt
+    assert "concrete mismatch" in prompt
+
+
+def test_local_judge_system_prompt_defaults_to_reuse_for_how_to_paraphrases() -> None:
+    prompt = _LOCAL_JUDGE_SYSTEM_PROMPT.lower()
+    assert "default reuse=true" in prompt
+    assert "how does one x" in prompt
+    assert "how to x" in prompt
+    assert "how_to_paraphrase" not in prompt  # few-shot lives in user prompt
+    assert "replication performance" in _LOCAL_JUDGE_FEWSHOT
+
+
+def test_neighbor_judge_from_env_disabled_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("NEIGHBOR_JUDGE_ENABLED", raising=False)
+    assert neighbor_judge_from_env() is None
+
+
+def test_neighbor_judge_from_env_builds_llm_judge_when_enabled(monkeypatch) -> None:
+    monkeypatch.setenv("NEIGHBOR_JUDGE_ENABLED", "1")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    judge = neighbor_judge_from_env()
+    assert judge is not None
+    assert callable(judge)
+
+
+def test_neighbor_judge_from_env_strict_raises_without_api_key(monkeypatch) -> None:
+    monkeypatch.setenv("NEIGHBOR_JUDGE_ENABLED", "1")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("SEMANTIC_CACHE_JUDGE_BASE_URL", raising=False)
+    try:
+        neighbor_judge_from_env(strict=True)
+        assert False, "expected RuntimeError"
+    except RuntimeError as exc:
+        assert "OPENAI_API_KEY" in str(exc)
+        assert "SEMANTIC_CACHE_JUDGE_BASE_URL" in str(exc)
+
+
+def test_neighbor_judge_from_env_builds_local_judge_with_base_url_only(monkeypatch) -> None:
+    monkeypatch.setenv("NEIGHBOR_JUDGE_ENABLED", "1")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("SEMANTIC_CACHE_JUDGE_BASE_URL", "http://localhost:11434/v1")
+    judge = neighbor_judge_from_env(strict=True)
+    assert judge is not None
+    assert callable(judge)
+
+
+def test_use_responses_api_false_when_local_base_url_set(monkeypatch) -> None:
+    from gated_semantic_cache.serving.llm_judge import _use_responses_api
+
+    monkeypatch.setenv("SEMANTIC_CACHE_JUDGE_BASE_URL", "http://localhost:11434/v1")
+    assert _use_responses_api("gpt-5-mini") is False
+
+
+def test_make_default_llm_neighbor_judge_with_local_base_url(monkeypatch) -> None:
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("SEMANTIC_CACHE_JUDGE_BASE_URL", "http://localhost:11434/v1")
+    judge = make_default_llm_neighbor_judge()
+    assert judge is not None
+
+
+def test_make_default_llm_neighbor_judge_returns_none_without_api_key(monkeypatch) -> None:
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("SEMANTIC_CACHE_JUDGE_BASE_URL", raising=False)
+    assert make_default_llm_neighbor_judge() is None
 
 
 def test_llm_judge_system_prompt_requires_strict_intent_match() -> None:
@@ -111,9 +212,10 @@ def test_llm_judge_paraphrase_prompt_includes_both_queries() -> None:
     assert "is it simple to deploy a node.js app to gcp?" in prompt
 
 
-def test_use_responses_api_for_gpt5_models() -> None:
+def test_use_responses_api_for_gpt5_models(monkeypatch) -> None:
     from gated_semantic_cache.serving.llm_judge import _use_responses_api
 
+    monkeypatch.delenv("SEMANTIC_CACHE_JUDGE_BASE_URL", raising=False)
     assert _use_responses_api("gpt-5-mini") is True
     assert _use_responses_api("gpt-4o-mini") is False
 
@@ -152,12 +254,18 @@ def test_llm_judge_default_reasoning_effort_is_low() -> None:
     assert DEFAULT_JUDGE_REASONING_EFFORT == "low"
 
 
-def test_llm_judge_default_max_output_tokens_is_128() -> None:
-    assert DEFAULT_JUDGE_MAX_OUTPUT_TOKENS == 128
+def test_llm_judge_parse_decision_accepts_embedded_json() -> None:
+    decision = _parse_decision('Sure: {"reuse": true, "reason": "paraphrase"}')
+
+    assert decision == {"reuse": True, "reason": "paraphrase"}
 
 
-def test_llm_judge_default_chat_max_tokens_is_80() -> None:
-    assert DEFAULT_JUDGE_CHAT_MAX_TOKENS == 80
+def test_llm_judge_default_max_output_tokens_is_512() -> None:
+    assert DEFAULT_JUDGE_MAX_OUTPUT_TOKENS == 512
+
+
+def test_llm_judge_default_chat_max_tokens_is_512() -> None:
+    assert DEFAULT_JUDGE_CHAT_MAX_TOKENS == 512
 
 
 def _entry(query: str, payload: dict[str, object]) -> SemanticCacheEntry:

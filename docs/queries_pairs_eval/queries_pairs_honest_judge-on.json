@@ -1,5 +1,5 @@
 {
-  "queries_file": "/Users/jagsramnarayan-mariadb/Documents/skysql/develop/python_programs/semantic_cache/next/tests/queries.txt",
+  "queries_file": "tests/queries.txt",
   "model": "text-embedding-3-small",
   "semantic_threshold": 0.86,
   "semantic_low_watermark": 0.7,

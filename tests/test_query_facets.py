@@ -74,6 +74,30 @@ def test_named_entity_substitution_still_conflicts() -> None:
     assert reason == "query_facet_named_entity_conflict"
 
 
+def test_sentence_initial_capitalization_is_not_named_entity() -> None:
+    q1 = "stomach is hurting. For last 4 days or so. what medication otc can help"
+    q2 = "what medication otc is suggested for tummy ache. Been going on for last 4 days."
+    f1 = extract_query_facets(q1)
+    f2 = extract_query_facets(q2)
+
+    assert "named_entities" not in f1 or f1.get("named_entities") == []
+    assert "named_entities" not in f2 or f2.get("named_entities") == []
+    assert facet_conflict_reason(q2, _entry(q1)) is None
+
+
+def test_definition_acronym_paraphrase_verified() -> None:
+    from gated_semantic_cache.serving.query_facets import definition_paraphrase_verified, definition_subject
+
+    assert definition_subject("what does FIFA stand for?") == "fifa"
+    assert definition_subject("what is FIFA") == "fifa"
+    assert definition_paraphrase_verified("what is FIFA", _entry("what does FIFA stand for?")) is True
+    assert definition_paraphrase_verified("what is the capital of France", _entry("what is France")) is False
+    assert definition_paraphrase_verified(
+        "who won the fifa world cup 2022", _entry("what does FIFA stand for?")
+    ) is False
+    assert definition_paraphrase_verified("what is Python", _entry("what is JavaScript")) is False
+
+
 def test_contrast_conflict_requires_disjoint_alternatives_not_superset() -> None:
     # Simulates removed cloud_target-style superset false positive: extra mention on one side only.
     current = {"contrast_facets": ["deploy_intent:deploy"]}

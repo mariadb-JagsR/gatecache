@@ -17,13 +17,15 @@ from gated_semantic_cache.routing.labels import RoutingLabel
 from gated_semantic_cache.serving.constraint_risk import constraint_risk_reason
 from gated_semantic_cache.serving.insert_policy import should_insert_response
 from gated_semantic_cache.serving.neighbor_judge import NeighborJudge, take_neighbor_judge_observation
+from gated_semantic_cache.serving.llm_judge import reset_judge_candidate_similarity, set_judge_candidate_similarity
 from gated_semantic_cache.serving.policy import build_anchor_key, build_exact_key, cache_policy_for_route
 from gated_semantic_cache.serving.routing_resolve import resolve_effective_route_label
-from gated_semantic_cache.serving.query_facets import extract_query_facets, facet_conflict_reason
+from gated_semantic_cache.serving.query_facets import extract_query_facets, facet_conflict_reason, definition_paraphrase_verified
 from gated_semantic_cache.serving.structured_reuse_gate import (
     compute_structured_critical_signature,
     identifier_pairs_for_metadata,
     structured_reuse_gate,
+    structured_reuse_verified,
 )
 from gated_semantic_cache.structured_exact.canonical_key import build_structured_key, canonicalize_constraint
 from gated_semantic_cache.structured_exact.schema import StructuredQuery
@@ -80,8 +82,18 @@ def _run_neighbor_judge(
     hit: SemanticCacheEntry,
     context: RequestContext,
     trace: RequestTrace,
+    candidate_similarity: float | None = None,
 ) -> str | None:
-    reason = judge(query, hit, context)
+    sim_token = set_judge_candidate_similarity(candidate_similarity)
+    judge_start = time.perf_counter()
+    try:
+        reason = judge(query, hit, context)
+    finally:
+        reset_judge_candidate_similarity(sim_token)
+    trace.neighbor_judge_latency_ms = round(
+        trace.neighbor_judge_latency_ms + (time.perf_counter() - judge_start) * 1000,
+        3,
+    )
     _attach_neighbor_judge_observation(trace)
     return reason
 
@@ -172,7 +184,7 @@ class SemanticCachePipeline:
             return self._live_and_maybe_insert(query, normalized, sq, context, routing.label, live_answerer, trace)
 
         required_thread_scope = context.thread_scope_key if routing.label is RoutingLabel.THREAD_SCOPED_ONLY else None
-        semantic_hit = self._semantic_lookup(
+        semantic_hit, query_embedding = self._semantic_lookup(
             query, normalized, sq, context, trace, required_thread_scope=required_thread_scope
         )
         if semantic_hit is not None:
@@ -180,7 +192,9 @@ class SemanticCachePipeline:
             return PipelineResponse(source="semantic_cache", payload=semantic_hit.response_payload, trace=trace)
 
         insert_label = effective_label if exact_downgraded else routing.label
-        return self._live_and_maybe_insert(query, normalized, sq, context, insert_label, live_answerer, trace)
+        return self._live_and_maybe_insert(
+            query, normalized, sq, context, insert_label, live_answerer, trace, query_embedding=query_embedding
+        )
 
     def lookup_query(
         self,
@@ -252,7 +266,7 @@ class SemanticCachePipeline:
             return PipelineResponse(source="miss", payload={}, trace=trace)
 
         required_thread_scope = context.thread_scope_key if routing.label is RoutingLabel.THREAD_SCOPED_ONLY else None
-        semantic_hit = self._semantic_lookup(
+        semantic_hit, _query_embedding = self._semantic_lookup(
             query, normalized, sq, context, trace, required_thread_scope=required_thread_scope
         )
         if semantic_hit is not None:
@@ -271,7 +285,7 @@ class SemanticCachePipeline:
         trace: RequestTrace,
         *,
         required_thread_scope: str | None,
-    ) -> SemanticCacheEntry | None:
+    ) -> tuple[SemanticCacheEntry | None, list[float] | None]:
         trace.semantic_lookup_attempted = True
         embed_start = time.perf_counter()
         embedding = self.embedder(normalized_query)
@@ -292,18 +306,24 @@ class SemanticCachePipeline:
 
         if lookup.hit is None:
             trace.rejected_reasons = list(lookup.rejected_reasons)
-            return None
+            return None, embedding
 
         if reason := structured_reuse_gate(sq, lookup.hit):
             trace.semantic_post_ann_reject_reason = reason
             trace.rejected_reasons = [reason]
-            return None
+            return None, embedding
+
+        if structured_reuse_verified(sq, lookup.hit):
+            return lookup.hit, None
 
         if reason := facet_conflict_reason(query, lookup.hit):
             trace.semantic_facet_conflict_reason = reason
             trace.semantic_post_ann_reject_reason = reason
             trace.rejected_reasons = [reason]
-            return None
+            return None, embedding
+
+        if definition_paraphrase_verified(query, lookup.hit):
+            return lookup.hit, None
 
         risk_reason = constraint_risk_reason(query, lookup.hit, sq)
         if risk_reason:
@@ -311,12 +331,12 @@ class SemanticCachePipeline:
             if self.neighbor_judge is None:
                 trace.semantic_post_ann_reject_reason = "constraint_risk_requires_judge"
                 trace.rejected_reasons = ["constraint_risk_requires_judge"]
-                return None
+                return None, embedding
             max_calls = context.neighbor_judge_max_calls
             if max_calls is not None and trace.neighbor_judge_calls_used >= max_calls:
                 trace.semantic_post_ann_reject_reason = "constraint_risk_judge_budget_exceeded"
                 trace.rejected_reasons = ["constraint_risk_judge_budget_exceeded"]
-                return None
+                return None, embedding
             trace.neighbor_judge_invoked = True
             trace.neighbor_judge_calls_used += 1
             if reason := _run_neighbor_judge(
@@ -325,11 +345,12 @@ class SemanticCachePipeline:
                 hit=lookup.hit,
                 context=context,
                 trace=trace,
+                candidate_similarity=lookup.similarity,
             ):
                 trace.semantic_post_ann_reject_reason = reason
                 trace.rejected_reasons = [reason]
-                return None
-            return lookup.hit
+                return None, embedding
+            return lookup.hit, None
 
         sim = lookup.similarity
         assert sim is not None
@@ -337,12 +358,12 @@ class SemanticCachePipeline:
             trace.semantic_post_ann_reject_reason = "semantic_gray_zone_requires_judge"
             if self.neighbor_judge is None:
                 trace.rejected_reasons = ["semantic_gray_zone_requires_judge"]
-                return None
+                return None, embedding
             max_calls = context.neighbor_judge_max_calls
             if max_calls is not None and trace.neighbor_judge_calls_used >= max_calls:
                 trace.semantic_post_ann_reject_reason = "semantic_gray_zone_judge_budget_exceeded"
                 trace.rejected_reasons = ["semantic_gray_zone_judge_budget_exceeded"]
-                return None
+                return None, embedding
             trace.neighbor_judge_invoked = True
             trace.neighbor_judge_calls_used += 1
             if judge_reason := _run_neighbor_judge(
@@ -351,12 +372,13 @@ class SemanticCachePipeline:
                 hit=lookup.hit,
                 context=context,
                 trace=trace,
+                candidate_similarity=sim,
             ):
                 trace.semantic_post_ann_reject_reason = judge_reason
                 trace.rejected_reasons = [judge_reason]
-                return None
+                return None, embedding
             trace.semantic_post_ann_reject_reason = None
-            return lookup.hit
+            return lookup.hit, None
 
         if self.neighbor_judge is not None:
             skip, skip_reason = _neighbor_judge_preflight(
@@ -367,7 +389,7 @@ class SemanticCachePipeline:
             )
             if skip:
                 trace.neighbor_judge_skipped_reason = skip_reason
-                return lookup.hit
+                return lookup.hit, None
 
             trace.neighbor_judge_invoked = True
             trace.neighbor_judge_calls_used += 1
@@ -377,12 +399,13 @@ class SemanticCachePipeline:
                 hit=lookup.hit,
                 context=context,
                 trace=trace,
+                candidate_similarity=sim,
             ):
                 trace.semantic_post_ann_reject_reason = reason
                 trace.rejected_reasons = [reason]
-                return None
+                return None, embedding
 
-        return lookup.hit
+        return lookup.hit, None
 
     def _live_and_maybe_insert(
         self,
@@ -393,6 +416,8 @@ class SemanticCachePipeline:
         route_label: RoutingLabel,
         live_answerer: LiveAnswerer,
         trace: RequestTrace,
+        *,
+        query_embedding: list[float] | None = None,
     ) -> PipelineResponse:
         payload = live_answerer(query, context)
         inserted = should_insert_response(
@@ -411,6 +436,11 @@ class SemanticCachePipeline:
                 ns = context.effective_cache_namespace()
                 sig = compute_structured_critical_signature(sq)
                 id_pairs = identifier_pairs_for_metadata(sq)
+                if query_embedding is not None:
+                    insert_embedding = query_embedding
+                    trace.embedding_reused_on_insert = True
+                else:
+                    insert_embedding = self.embedder(normalized)
                 semantic_entry = SemanticCacheEntry(
                     cache_id=hashlib.sha256(
                         f"{ns}|{context.reuse_scope_key}|{context.thread_scope_key}|{normalized}".encode("utf-8")
@@ -418,7 +448,7 @@ class SemanticCachePipeline:
                     namespace=ns,
                     query_text_original=query,
                     query_text_normalized=normalized,
-                    embedding_vector=self.embedder(normalized),
+                    embedding_vector=insert_embedding,
                     response_payload=payload,
                     response_preview=str(payload.get("answer", ""))[:140],
                     created_at=datetime.now(tz=UTC),

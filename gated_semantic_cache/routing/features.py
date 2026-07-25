@@ -38,7 +38,7 @@ ADVICE_OR_EXPLANATION_RE = re.compile(
     re.IGNORECASE,
 )
 POSSESSIVE_SCOPE_RE = re.compile(r"\b(my|our|me|us)\b", re.IGNORECASE)
-EXECUTION_PHRASE_RE = re.compile(r"\b(for me|for my|right now|on my behalf)\b", re.IGNORECASE)
+EXECUTION_PHRASE_RE = re.compile(r"\b(for me|right now|on my behalf)\b", re.IGNORECASE)
 # Short dispute / correction / challenge turns — route to SKIP_CACHE (never cache or reuse).
 CHALLENGE_DISPUTE_RE = re.compile(
     r"(?is)"
@@ -50,6 +50,7 @@ CHALLENGE_DISPUTE_RE = re.compile(
     r"|^\s*(?:what\??|no|nah)\s*,?\s*(?:that'?s|this is|it'?s)\s+(?:wrong|incorrect|not right)\b"
     r"|^\s*(?:duh|ugh|nope)\b"
     r"|\b(?:makes?|doesn'?t)\s+no\s+sense\b"
+    r"|\bdoesn'?t\s+seem\s+right\b"
     r"|\b(?:try|do)\s+again\b"
     r"|\b(?:wrong answer|not what i asked|missed the point|you missed|that can'?t be right)\b"
     r"|^\s*incorrect\b"

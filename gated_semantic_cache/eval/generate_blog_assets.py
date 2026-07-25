@@ -213,13 +213,13 @@ def architecture_svg() -> str:
     px = 430  # live panel x
     pw = 250
     rows = [
-        ("Incoming query", "embed once", GRAY, "#f1efe8"),
-        ("Routing classifier", "cacheable at all? skip actions, freshness", BLUE, "#e6f1fb"),
-        ("Exact + structured match", "identifiers must match", BLUE, "#e6f1fb"),
-        ("Vector retrieval", "scoped ANN - MariaDB Vector", BLUE, "#e6f1fb"),
-        ("Facet gates", "entities, quantities, polarity", BLUE, "#e6f1fb"),
-        ("Gray-zone judge", "would it answer the query?", BLUE, "#e6f1fb"),
-        ("Reuse cached answer", "served from GridGain cache", GREEN, "#e7f3e0"),
+        ("Incoming query", "normalize and apply caller scope", GRAY, "#f1efe8"),
+        ("Exact cache", "SQLite key lookup; hit returns immediately", BLUE, "#e6f1fb"),
+        ("Routing classifier", "skip actions, freshness, unsafe scope", BLUE, "#e6f1fb"),
+        ("Scoped vector retrieval", "namespace-filtered local FAISS ANN", BLUE, "#e6f1fb"),
+        ("Structured + facet gates", "identifiers, quantities, negation", BLUE, "#e6f1fb"),
+        ("Optional neighbor judge", "bounded review for ambiguity", BLUE, "#e6f1fb"),
+        ("Reuse cached answer", "SQLite payload + FAISS metadata", GREEN, "#e7f3e0"),
     ]
     tops = [40, 118, 196, 274, 352, 430, 508]
     bh = 50
@@ -239,9 +239,9 @@ def architecture_svg() -> str:
     parts.append(f'<text x="{px + pw / 2:.0f}" y="302" font-size="12" fill="{MUTED}" text-anchor="middle">call the model</text>')
     parts.append(f'<text x="{px + pw / 2:.0f}" y="330" font-size="12" fill="{MUTED}" text-anchor="middle">fail-safe: never a wrong reuse</text>')
 
-    # veto arrows (rows 1..5)
-    veto_y = [143, 221, 299, 377, 455]
-    target_y = [160, 210, 270, 330, 392]
+    # miss/veto arrows (routing through judge; an exact miss continues down the spine)
+    veto_y = [221, 299, 377, 455]
+    target_y = [190, 255, 325, 392]
     for vy, ty in zip(veto_y, target_y):
         parts.append(f'<line x1="{sx + sw}" y1="{vy}" x2="{px - 2}" y2="{ty}" stroke="#C25B3A" stroke-width="1.3" marker-end="url(#ah)"/>')
     parts.append(f'<text x="365" y="438" font-size="12" fill="{MUTED}" text-anchor="middle">any check fails</text>')
@@ -257,8 +257,9 @@ def architecture_svg() -> str:
     parts.append(f'<rect x="170" y="565" width="11" height="11" rx="2" fill="{GREEN}"/><text x="187" y="575" font-size="12" fill="{MUTED}">reuse</text>')
     parts.append(f'<rect x="250" y="565" width="11" height="11" rx="2" fill="{GRAY}"/><text x="267" y="575" font-size="12" fill="{MUTED}">live model call</text>')
 
-    desc = ("Query flows through routing, exact/structured match, MariaDB Vector retrieval, facet gates, "
-            "and a gray-zone judge; passing all reuses a GridGain-cached answer, any failure falls back to a live model call.")
+    desc = ("An exact SQLite lookup runs first. On a miss, routing, scoped FAISS retrieval, "
+            "structured and facet gates, and an optional bounded judge decide reuse; uncertainty "
+            "falls back to a live model call.")
     return _svg(W, H, "".join(parts), "Semantic cache control-plane architecture", desc)
 
 

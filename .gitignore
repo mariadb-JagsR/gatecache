@@ -6,5 +6,13 @@ __pycache__/
 *.egg-info/
 .gated-semantic-cache/
 data/quora/*.tsv
+data/banking77/*.json
+data/banking77/labels/*.json
+docs/generated_eval_reports/
+docs/banking77_pairs_eval/*.json
+docs/*_adversarial_report_*_ollama*.json
+docs/ecommerce_adversarial_report_*.json
+docs/queries_pairs_eval/*_ollama*.json
+docs/queries_pairs_eval/*_rerun.json
 .DS_Store
 .claude/

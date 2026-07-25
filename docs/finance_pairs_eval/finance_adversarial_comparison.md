@@ -70,7 +70,6 @@ Finance adversarial pairs are at least as dangerous for similarity-only caching 
 ## Reproduce
 
 ```bash
-cd next
 FIXTURE=tests/fixtures/finance_adversarial_pairs.json
 
 gated-semantic-cache eval queries-pairs --pairs-json "$FIXTURE" --route-policy honest \

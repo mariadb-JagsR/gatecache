@@ -1,0 +1,48 @@
+name: Submit an adversarial trap pair
+description: Share prompts that should safely reuse or must remain separate
+title: "[Trap pair]: "
+labels:
+  - evaluation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share synthetic or redacted prompts only. Do not submit customer data,
+        personal information, credentials, or proprietary cached answers.
+  - type: dropdown
+    id: expected
+    attributes:
+      label: Expected reuse decision
+      options:
+        - Must not reuse
+        - Should safely reuse
+    validations:
+      required: true
+  - type: textarea
+    id: cached_query
+    attributes:
+      label: Cached query
+    validations:
+      required: true
+  - type: textarea
+    id: new_query
+    attributes:
+      label: New query
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why should the answer be reused or kept separate?
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain or workload
+      placeholder: Support, banking, developer tools, legal, operations
+  - type: textarea
+    id: trace
+    attributes:
+      label: Optional trace or similarity score
+      description: Remove secrets and sensitive data before pasting output.

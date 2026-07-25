@@ -44,9 +44,11 @@ to narrow semantic behavior, and `never` for exact-only caches.
 
 ## Judge Default
 
-The API defaults `JudgePolicy.enabled=True` with a `similarity_floor` of `0.70`.
-This means semantic hits at or above the floor should be verified after retrieval
-unless the caller disables the judge or configures skip conditions.
+The API defaults `JudgePolicy.enabled=True` with a semantic threshold /
+`similarity_floor` of `0.86`. The low watermark remains `0.70`, so candidates
+between `0.70` and `0.86` enter the gray-zone path and require a configured
+judge to reuse. Hits at or above `0.86` are still verified after retrieval unless
+the caller disables the judge or configures skip conditions.
 
 By default, the Python API attempts to create an OpenAI-backed judge from
 `OPENAI_API_KEY`, using `SEMANTIC_CACHE_JUDGE_MODEL` when set and otherwise a

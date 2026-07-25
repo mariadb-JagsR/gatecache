@@ -32,6 +32,9 @@ class NeighborJudgeProtocol(Protocol):
 def noop_allow_neighbor_judge(_query: str, _entry: SemanticCacheEntry, _context: RequestContext) -> str | None:
     """Always allow reuse. Useful to validate wiring or to combine with gray-zone gating only."""
 
+    set_neighbor_judge_observation(
+        {"raw": "", "decision": {"reuse": True, "reason": "noop_allow"}, "status": "noop"}
+    )
     return None
 
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pickle
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,12 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from gated_semantic_cache.routing.features import EngineeredFeatureTransformer, normalize_query_text
+from gated_semantic_cache.routing.features import (
+    CHALLENGE_DISPUTE_RE,
+    PHI_REGULATORY_RE,
+    EngineeredFeatureTransformer,
+    normalize_query_text,
+)
 from gated_semantic_cache.routing.labels import RoutingLabel, parse_routing_label
 
 
@@ -77,6 +83,16 @@ class RoutingClassifier:
         return self
 
     def predict(self, query: str) -> RoutingPrediction:
+        # These high-risk, high-precision cues are policy boundaries rather than
+        # probabilistic hints. Keep them deterministic even if nearby training
+        # examples shift the fitted classifier decision.
+        if CHALLENGE_DISPUTE_RE.search(query) or PHI_REGULATORY_RE.search(query):
+            return RoutingPrediction(
+                label=RoutingLabel.SKIP_CACHE,
+                confidence=1.0,
+                probabilities={RoutingLabel.SKIP_CACHE: 1.0},
+            )
+
         label_raw = self.pipeline.predict([query])[0]
         probabilities_raw = self.pipeline.predict_proba([query])[0]
         classifier = self.pipeline.named_steps["classifier"]
@@ -110,3 +126,17 @@ def train_default_classifier(examples: list[Any]) -> RoutingClassifier:
         [example.label for example in examples],
     )
     return classifier
+
+
+@lru_cache(maxsize=1)
+def default_routing_classifier() -> RoutingClassifier:
+    """Return the process-wide default router for serving paths.
+
+    Explicit training remains available via ``train_default_classifier`` for evals,
+    benchmarks, and serialization tests. Serving code should reuse this cached model
+    instead of fitting the same deterministic router on every cache open.
+    """
+
+    from gated_semantic_cache.eval.datasets import build_routing_dataset
+
+    return train_default_classifier(build_routing_dataset())

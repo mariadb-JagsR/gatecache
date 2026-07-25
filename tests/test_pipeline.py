@@ -428,6 +428,34 @@ def test_facet_gate_allows_route_paraphrase_with_airport_and_case_changes() -> N
     assert second.trace.semantic_facet_conflict_reason is None
 
 
+def test_miss_reuses_lookup_embedding_on_insert() -> None:
+    embed_calls = {"count": 0}
+    dim = embedding_dim_for_openai_model("text-embedding-3-small")
+    base = make_constant_unit_embedder(dimension=dim)
+
+    def counting_embedder(text: str) -> list[float]:
+        embed_calls["count"] += 1
+        return base(text)
+
+    pipeline = SemanticCachePipeline(
+        router=train_default_classifier(build_routing_dataset()),
+        exact_cache=ExactCache(),
+        semantic_store=SemanticStore(dimension=dim),
+        embedder=counting_embedder,
+    )
+    context = RequestContext(semantic_threshold=0.55)
+
+    def live_answer(query: str, _: RequestContext) -> dict[str, object]:
+        return {"answer": f"ok:{query}", "success": True}
+
+    first = pipeline.answer_query("Explain what semantic caching is", context, live_answer)
+
+    assert first.source == "live"
+    assert first.trace.insert_performed is True
+    assert first.trace.embedding_reused_on_insert is True
+    assert embed_calls["count"] == 1
+
+
 def test_semantic_hit_observability_no_misleading_reject_list() -> None:
     """``rejected_reasons`` must not list below_threshold for other neighbors when a hit is served."""
     pipeline = _build_pipeline()
@@ -458,6 +486,33 @@ def test_semantic_lookup_rejects_tool_schema_mismatch() -> None:
     assert second.source == "live"
     assert second.trace.rejected_reasons == ["tool_or_schema_version_mismatch"]
     assert live_calls["count"] == 2
+
+
+def test_neighbor_judge_latency_recorded_in_trace() -> None:
+    import time
+
+    def slow_judge(_q: str, _e, _c) -> str | None:
+        time.sleep(0.05)
+        return None
+
+    dim = embedding_dim_for_openai_model("text-embedding-3-small")
+    pipeline = SemanticCachePipeline(
+        router=train_default_classifier(build_routing_dataset()),
+        exact_cache=ExactCache(),
+        semantic_store=SemanticStore(dimension=dim),
+        embedder=make_constant_unit_embedder(dimension=dim),
+        neighbor_judge=slow_judge,
+    )
+    context = RequestContext(semantic_threshold=0.55)
+
+    def live_answer(query: str, _: RequestContext) -> dict[str, object]:
+        return {"answer": "ok", "success": True}
+
+    pipeline.answer_query("Explain what semantic caching is", context, live_answer)
+    second = pipeline.answer_query("What is semantic caching?", context, live_answer)
+    assert second.source == "semantic_cache"
+    assert second.trace.neighbor_judge_invoked is True
+    assert second.trace.neighbor_judge_latency_ms >= 45.0
 
 
 def test_neighbor_judge_runs_at_edge_and_can_veto() -> None:

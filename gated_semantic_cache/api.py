@@ -20,10 +20,13 @@ from gated_semantic_cache.embeddings.backends import (
     embedding_dim_for_openai_model,
     make_openai_embedder,
 )
-from gated_semantic_cache.eval.datasets import build_routing_dataset
-from gated_semantic_cache.routing.classifier import train_default_classifier
+from gated_semantic_cache.routing.classifier import default_routing_classifier
 from gated_semantic_cache.models.cache_entry import SemanticCacheEntry
-from gated_semantic_cache.models.context import DEFAULT_SEMANTIC_LOW_WATERMARK, RequestContext
+from gated_semantic_cache.models.context import (
+    DEFAULT_SEMANTIC_LOW_WATERMARK,
+    DEFAULT_SEMANTIC_THRESHOLD,
+    RequestContext,
+)
 from gated_semantic_cache.observability.tracing import RequestTrace
 from gated_semantic_cache.routing.features import normalize_query_text
 from gated_semantic_cache.routing.labels import RoutingLabel
@@ -50,7 +53,7 @@ class JudgePolicy:
     """
 
     enabled: bool = True
-    similarity_floor: float = 0.70
+    similarity_floor: float = DEFAULT_SEMANTIC_THRESHOLD
     similarity_ceiling: float | None = None
     ambiguity_margin: float | None = None
     max_calls: int | None = 1
@@ -176,7 +179,7 @@ class SemanticCache:
             resolved_embedder = embedder
         if embed_cache:
             resolved_embedder = caching_embedder(resolved_embedder)
-        router = train_default_classifier(build_routing_dataset())
+        router = default_routing_classifier()
         exact_cache = ExactCache()
         semantic_store = SemanticStore(dimension=dim)
         bundle = persistence.load_namespace(namespace, embedding_dimension=dim)
@@ -415,7 +418,7 @@ class SemanticCache:
         self._pipeline._populate_structured_trace(sq, context, trace)
         trace.routing_label = "FORCED_SEMANTIC"
         trace.routing_confidence = 1.0
-        semantic_hit = self._pipeline._semantic_lookup(
+        semantic_hit, _query_embedding = self._pipeline._semantic_lookup(
             query,
             normalized,
             sq,

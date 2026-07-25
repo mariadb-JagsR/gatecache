@@ -19,8 +19,10 @@ These embed text with OpenAI (`text-embedding-3-*` by default). Set `OPENAI_API_
 
 | Command | Purpose |
 |--------|---------|
-| `query` | Full pipeline: routing → exact → semantic ANN (optional judge); JSON trace + latency |
-| `repl` | Interactive loop in **one process** (repeat same query to see exact/semantic hits) |
+| `ask` | Product path: persistent lookup, live LLM on miss, durable put, user-oriented output |
+| `chat` | Interactive persistent `ask` loop |
+| `query` | Diagnostic full pipeline: in-memory routing → exact → semantic ANN; JSON trace + latency |
+| `repl` | Diagnostic interactive loop in **one process** |
 | `cache get` | Lookup against **SQLite + hydrated FAISS** (`SemanticCache.get`) |
 | `cache put` | Insert/update durable rows + refresh FAISS snapshot (`SemanticCache.put`) |
 | `cache repl` | Interactive lookups against the persistent cache |
@@ -29,9 +31,54 @@ Commands **without** this requirement include `route`, `eval …`, `cache stats`
 
 ---
 
-## `query` — full pipeline (one-shot or batch)
+## `ask` — persistent first-run path
 
-Runs the production embedding path and returns JSON with `source`, `trace`, `payload_preview`, `total_latency_ms`.
+`ask` is the recommended CLI starting point. It uses `GATED_SEMANTIC_CACHE_DB` or `./.gated-semantic-cache/cache.sqlite3`, checks exact and semantic cache entries, calls a live chat model on miss, stores the answer, and prints a concise user-facing result.
+
+```bash
+gated-semantic-cache ask "What is semantic caching?"
+gated-semantic-cache ask "What is semantic caching?"          # exact_cache
+gated-semantic-cache ask "Explain semantic caching briefly"   # semantic_cache when gates pass
+```
+
+Default output includes the answer plus `Source`, `Similarity`, `Judge`, `Latency`, and whether a live miss was stored. Use `--json` for machine-readable output without the full trace, or `--trace` for advanced debugging.
+
+Live answers use OpenAI-compatible chat:
+
+```bash
+# OpenAI live answers
+SEMANTIC_CACHE_LIVE_MODEL=gpt-4o-mini
+
+# Ollama live answers; embeddings still use OpenAI
+SEMANTIC_CACHE_LIVE_BASE_URL=http://localhost:11434/v1
+SEMANTIC_CACHE_LIVE_MODEL=llama3.1:8b
+```
+
+Notable flags:
+
+| Flag | Meaning |
+|------|---------|
+| `--db` | SQLite path (default `$GATED_SEMANTIC_CACHE_DB` or `.gated-semantic-cache/cache.sqlite3`) |
+| `--live-model`, `--live-base-url`, `--live-api-key` | OpenAI-compatible chat backend for cache misses |
+| `--stub-live` | Explicit debug/test mode that stores `live:{query}` instead of calling a model |
+| `--json` | Print compact JSON |
+| `--trace` | Print JSON including raw routing/retrieval trace |
+| `--semantic-threshold` | Cosine floor for semantic reuse (default env or `0.86`) |
+| `--no-judge` | Disable neighbor-judge policy for this run |
+
+## `chat` — persistent interactive ask loop
+
+```bash
+gated-semantic-cache chat
+```
+
+`chat` is the same get-live-put flow as `ask`, kept open in one process. Empty line, `quit`, `exit`, or Ctrl-D exits.
+
+---
+
+## `query` — diagnostic in-memory pipeline
+
+Runs the production embedding path in memory and returns JSON with `source`, `trace`, `payload_preview`, `total_latency_ms`. Use `ask` for the durable product flow.
 
 ```bash
 gated-semantic-cache query -q "Explain semantic caching"
@@ -69,6 +116,28 @@ gated-semantic-cache repl
 ```
 
 Supports the same embedding and threshold knobs as `query` (see `--help`). Empty line, `quit`, `exit`, or Ctrl-D exits.
+
+### Real LLM answers (`--live-llm`)
+
+By default, diagnostic `query` / `repl` misses return a stub payload `live:{query}`. The neighbor judge only sees that echo in `Answer preview`, which weakens gray-zone decisions.
+
+Use `--live-llm` to call a chat model on miss, store the real answer, and give the judge meaningful context on paraphrase probes:
+
+```bash
+gated-semantic-cache repl --live-llm
+gated-semantic-cache repl --live-llm --live-model gpt-4o-mini
+# Local Ollama for answers (embeddings still use OpenAI):
+gated-semantic-cache repl --live-llm --live-base-url http://localhost:11434/v1 --live-model llama3.1:8b
+```
+
+| Flag / env | Meaning |
+|------------|---------|
+| `--live-llm` | Enable chat model on cache miss |
+| `--live-model` / `SEMANTIC_CACHE_LIVE_MODEL` | Chat model (default `gpt-4o-mini`) |
+| `--live-base-url` / `SEMANTIC_CACHE_LIVE_BASE_URL` | OpenAI-compatible server (optional) |
+| `OPENAI_API_KEY` | Used for embeddings and live answers unless overridden |
+
+`query --live-llm` works the same way for one-shot runs.
 
 ---
 
@@ -171,17 +240,51 @@ gated-semantic-cache cache clear --namespace default --yes
 
 | Variable | Used for |
 |----------|-----------|
-| `OPENAI_API_KEY` | Embeddings (and optional eval pipeline modes) |
+| `OPENAI_API_KEY` | Embeddings (required for CLI/eval today) and optional cloud judge |
 | `OPENAI_MODEL` | Default embedding model (`text-embedding-3-small`) |
 | `SEMANTIC_THRESHOLD` | Default cosine floor (`0.86`) |
-| `GATED_SEMANTIC_CACHE_DB` | Default SQLite path for `cache` |
-| `NEIGHBOR_JUDGE_ENABLED` | When `1`/`true`/`yes`, `query`/`repl` attach the noop neighbor judge from env wiring |
+| `GATED_SEMANTIC_CACHE_DB` | Default SQLite path for `ask`, `chat`, and `cache` |
+| `SEMANTIC_CACHE_LIVE_MODEL` | Chat model for `ask`/`chat` misses and `query`/`repl --live-llm` |
+| `SEMANTIC_CACHE_LIVE_BASE_URL` | OpenAI-compatible live-answer API (e.g. `http://localhost:11434/v1` for Ollama) |
+| `SEMANTIC_CACHE_LIVE_API_KEY` | Optional separate key for live answers |
+| `NEIGHBOR_JUDGE_ENABLED` | When `1`/`true`/`yes`, `ask`/`chat`/`query`/`repl`/`cache` attach the default LLM judge |
+| `SEMANTIC_CACHE_JUDGE_BASE_URL` | Local OpenAI-compatible judge API (e.g. `http://localhost:11434/v1` for Ollama) |
+| `SEMANTIC_CACHE_JUDGE_MODEL` | Judge model (`gpt-5-mini` cloud default; `llama3.1:8b` local default) |
+| `SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS` | Judge HTTP timeout (use `30` for Ollama under load) |
 | `NEIGHBOR_JUDGE_SIMILARITY_CEILING` | Fallback if `--neighbor-judge-ceiling` omitted |
 | `NEIGHBOR_JUDGE_AMBIGUITY_MARGIN` | Fallback if `--neighbor-judge-ambiguity-margin` omitted |
 | `NEIGHBOR_JUDGE_MAX_CALLS` | Fallback if `--neighbor-judge-max-calls` omitted |
 | `SEMANTIC_OK_MIN_ROUTE_CONFIDENCE` | Fallback for `--semantic-ok-min-route-confidence` (`query` / `repl`) |
 
-For optional LLM neighbor judging via OpenAI (separate from embeddings), see `serving/llm_judge.py` and env such as `SEMANTIC_CACHE_DEFAULT_JUDGE`, `SEMANTIC_CACHE_JUDGE_MODEL`. The **`cache`** CLI wires **`use_default_llm_judge=False`** and uses the same noop neighbor-judge hook as `build_pipeline` (`NEIGHBOR_JUDGE_ENABLED`), not automatic LLM judge attachment.
+For optional LLM neighbor judging, set `NEIGHBOR_JUDGE_ENABLED=1` and either `OPENAI_API_KEY` (cloud) or `SEMANTIC_CACHE_JUDGE_BASE_URL` (local Ollama/vLLM). Optional tuning: `SEMANTIC_CACHE_JUDGE_MODEL`, `SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS`, `SEMANTIC_CACHE_JUDGE_REASONING_EFFORT`. Library API auto-wiring uses `SEMANTIC_CACHE_DEFAULT_JUDGE=0` to opt out.
+
+### Local judge with Ollama
+
+Ollama serves the **gray-zone judge only**. Embeddings still come from OpenAI (`OPENAI_API_KEY`); a local judge does not switch embedding backends.
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull llama3.1:8b
+```
+
+Add to `.env`:
+
+```bash
+NEIGHBOR_JUDGE_ENABLED=1
+SEMANTIC_CACHE_JUDGE_BASE_URL=http://localhost:11434/v1
+SEMANTIC_CACHE_JUDGE_MODEL=llama3.1:8b
+SEMANTIC_CACHE_JUDGE_TIMEOUT_SECONDS=30
+```
+
+When `SEMANTIC_CACHE_JUDGE_BASE_URL` is set, the judge uses that OpenAI-compatible endpoint even if `OPENAI_API_KEY` is present. **Set `SEMANTIC_CACHE_JUDGE_MODEL` to a model the local server serves** (e.g. `llama3.1:8b` for Ollama). Leaving `gpt-5-mini` in `.env` from a cloud setup will make Ollama fail every judge call. vLLM, llama.cpp, and Groq work the same way — point `SEMANTIC_CACHE_JUDGE_BASE_URL` at their `/v1` chat API.
+
+Re-run the banking trap benchmark:
+
+```bash
+python3 -m gated_semantic_cache.eval.banking_adversarial_eval --suite full100 \
+  --report-json docs/banking_adversarial_report_full100_ollama.json
+```
 
 ---
 
